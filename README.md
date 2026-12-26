@@ -14,7 +14,7 @@ An installable web app (PWA) that starts as a personal expense tracker. The firs
 | 4. Reports and planning | Batch entry, reconciliation, CSV, budgets, goals, and receipts. |
 | 5. Credit card statement PDFs | Statement imports with a preview and review of ambiguous matches. |
 
-The planned architecture is a TypeScript monorepo with pnpm and Turborepo: Next.js for the web app, NestJS for the API, a CLI that uses the same API, and PostgreSQL for persistence. The app is intended for a homelab deployment accessed over LAN or Tailscale.
+The planned architecture is a TypeScript monorepo with pnpm and Turborepo: Next.js for the web app, NestJS for the API, and a CLI that uses the same API. The NestJS backend uses Prisma ORM to access PostgreSQL. The app is intended for a homelab deployment accessed over LAN or Tailscale.
 
 ## Documentation and tracking
 

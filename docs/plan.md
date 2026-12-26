@@ -17,7 +17,7 @@ The app is for private use and will run in a homelab. The personal tracker must 
 | Currencies | ARS, USD, and BTC. An account can have balances in multiple currencies. ARS is the default and displays as `$`, USD as `US$`, and BTC by its code. Totals are shown per currency. |
 | Access | An installable, mobile-first web app (PWA) accessible over LAN or Tailscale. |
 | Initial entry | Start with manual entry, one transaction at a time. Batch entry and CSV for data exchange and reconciliation come later, followed by credit card statement PDFs. |
-| Technology | TypeScript monorepo with pnpm and Turborepo, Next.js, NestJS, a CLI, REST/OpenAPI, PostgreSQL, Docker Compose, and Dev Containers. |
+| Technology | TypeScript monorepo with pnpm and Turborepo, Next.js, NestJS, a CLI, REST/OpenAPI, Prisma ORM with PostgreSQL, Docker Compose, and Dev Containers. |
 | Design system | Ship a shared visual foundation and components in the first release. Use BEM for custom CSS classes and favor generic, reusable blocks. |
 | Quality | Follow SOLID principles, apply design patterns when they solve a problem, and run unit and integration tests during development, followed by end-to-end validation. |
 
@@ -92,12 +92,12 @@ Balance-holding accounts in the shared space, converting the entire net worth to
 flowchart LR
     Web[Next.js and PWA] -->|REST and OpenAPI| API[NestJS]
     CLI[TypeScript CLI] -->|REST and OpenAPI| API
-    API --> DB[(PostgreSQL)]
+    API -->|Prisma ORM| DB[(PostgreSQL)]
     API --> Files[Receipts]
     API --> Alerts[PWA and Telegram notifications]
 ```
 
-- **Monorepo.** Next.js, NestJS, and the CLI are applications in the same workspace. Share contracts and configuration when there are clear consumers. Clients do not access PostgreSQL directly.
+- **Monorepo.** Next.js, NestJS, and the CLI are applications in the same workspace. Share contracts and configuration when there are clear consumers. Only the NestJS backend accesses PostgreSQL, through Prisma ORM.
 - **Proposed modules.** Identity and permissions; accounts and transactions; shared expenses and settlement; credit cards and statements; recurring bills and reminders; categories and rules; reporting and financial planning; files and imports.
 - **Responsibilities.** NestJS enforces financial and access rules and coordinates operations. Next.js presents the interface and validates input to improve the experience. The CLI uses the same contracts and preserves the same guarantees.
 - **Proposed patterns.** Use cases for actions such as making a transfer, recording a purchase, and settling a reimbursement. Repositories and database transactions where operations need consistency. Adapters for notification channels and PDF formats. Inject dependencies such as a clock to verify statement closings and due dates without relying on the current date. Add abstractions when they solve a concrete problem.
@@ -140,7 +140,7 @@ flowchart LR
 
 ## 11. Decisions to finalize during delivery
 
-- Define the schema, ORM or SQL access strategy, migrations, error conventions, CI, and UI libraries. These are implementation decisions and do not change the agreed product rules.
+- Define the Prisma schema, migration conventions, error conventions, CI, and UI libraries. These are implementation decisions and do not change the agreed product rules.
 - Finalize rounding, when a shared installment becomes due for settlement, and how to handle changes to statements after settlement, together with their tests.
 - Confirm notification lead times and verify notification support on the phones that will be used.
 - Choose backup retention and an external destination when one becomes available.
