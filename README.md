@@ -1,6 +1,6 @@
 # Household Expense Tracker
 
-An installable web app (PWA) for two people to track their personal finances and split household expenses. The priority is to log an expense quickly on a phone and see what each person owes without revealing private balances or transactions.
+An installable web app (PWA) that starts as a personal expense tracker. The first goal is to log expenses quickly on a phone and see where the money went. Credit cards and upcoming bills come next, followed by shared household expenses that keep personal transactions private.
 
 **Status:** The project is in the planning stage. There is no runnable application yet.
 
@@ -8,10 +8,11 @@ An installable web app (PWA) for two people to track their personal finances and
 
 | Release | Scope |
 | --- | --- |
-| 1. Track and split expenses | Accounts and balances by currency, quick transaction entry, transfers, shared expenses, and reimbursements. |
-| 2. Bills and payments | Credit cards, installments, statements, partial payments, due dates, and reminders. |
-| 3. Reports and planning | Search, reconciliation, CSV, budgets, goals, and receipts. |
-| 4. Credit card statement PDFs | Statement imports with a preview and review of ambiguous matches. |
+| 1. Personal expense tracker | One user, accounts and balances by currency, quick entry, categories, transfers, and a monthly overview. |
+| 2. Credit cards and recurring bills | Installments, statements, subscriptions, taxes, utilities, and a payment calendar with reminders. |
+| 3. Shared household expenses | A second user, a shared space, expense splitting, and reimbursements. |
+| 4. Reports and planning | Batch entry, reconciliation, CSV, budgets, goals, and receipts. |
+| 5. Credit card statement PDFs | Statement imports with a preview and review of ambiguous matches. |
 
 The planned architecture is a TypeScript monorepo with pnpm and Turborepo: Next.js for the web app, NestJS for the API, a CLI that uses the same API, and PostgreSQL for persistence. The app is intended for a homelab deployment accessed over LAN or Tailscale.
 

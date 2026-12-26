@@ -4,19 +4,19 @@ This document records the project's design and decisions. It describes what the 
 
 ## 1. Goal
 
-Two people can track their personal finances and manage household expenses together. Logging a transaction on a phone should be quick. The dashboard should show balances, upcoming payments, and how much each person owes.
+The app starts as a personal expense tracker. Logging a transaction on a phone should be quick, and the first dashboard should answer how much money is available and what it was spent on this month. Credit cards, recurring bills, and upcoming payments come next. A later release lets two people manage household expenses together without exposing private finances.
 
-The app is for private use and will run in a homelab. The first useful release covers quick entry, accounts, balances, and expense splitting. Later releases add the remaining features described here.
+The app is for private use and will run in a homelab. The personal tracker must be useful without a second user or any household setup.
 
 ## 2. Product decisions
 
 | Topic | Decision |
 | --- | --- |
-| Users | Two users with separate logins, private personal spaces, and a shared household space. |
+| Users | Start with one user and a private personal space. Add a second user with a separate login and a shared household space in release 3. |
 | Accounts | Bank accounts, cash, and digital wallets, among others. The shared space tracks expenses and debts between the two people. Every balance-holding account belongs to one person. |
 | Currencies | ARS, USD, and BTC. An account can have balances in multiple currencies. ARS is the default and displays as `$`, USD as `US$`, and BTC by its code. Totals are shown per currency. |
 | Access | An installable, mobile-first web app (PWA) accessible over LAN or Tailscale. |
-| Initial entry | Manual entry, one transaction at a time or in batches. Credit card statement PDFs come later. CSV is still planned for data exchange and reconciliation. |
+| Initial entry | Start with manual entry, one transaction at a time. Batch entry and CSV for data exchange and reconciliation come later, followed by credit card statement PDFs. |
 | Technology | TypeScript monorepo with pnpm and Turborepo, Next.js, NestJS, a CLI, REST/OpenAPI, PostgreSQL, Docker Compose, and Dev Containers. |
 | Design system | Ship a shared visual foundation and components in the first release. Use BEM for custom CSS classes and favor generic, reusable blocks. |
 | Quality | Follow SOLID principles, apply design patterns when they solve a problem, and run unit and integration tests during development, followed by end-to-end validation. |
@@ -59,7 +59,7 @@ Balance-holding accounts in the shared space, converting the entire net worth to
 
 - Each card belongs to one user. A purchase records the original amount and an installment plan of 1, 2, 3, 4, 5, 6, 9, 12, 18, or 24 installments.
 - Each billing cycle has a closing date and a due date. Users can edit the suggested dates for each period and correct the first installment. A statement can contain ARS and USD amounts, additional charges, and refunds.
-- Full and partial payments record the date, account, amount, and currency. They reduce both the outstanding statement balance and the balance of the account used to pay. Users can view expenses by purchase date or installment month. Both views use the same underlying records and are not added together.
+- Full and partial payments record the date, account, amount, and currency. They reduce both the outstanding statement balance and the balance of the account used to pay. A card charge is an expense; paying the statement does not count it as a second expense. Users can view expenses by purchase date or installment month. Both views use the same underlying records and are not added together.
 - A shared card purchase is visible in the household space as soon as it is recorded. The cardholder pays the card, and the other person reimburses their share of each installment month by month. Only shared items, the other person's share, and the item status are exposed.
 - **Proposed billing cycle behavior.** Show each person's share of future installments as expected. Add the current month's share to the balance due for settlement when the corresponding statement closes. Keep the purchase split for its installments. Correct discrepancies with auditable adjustments.
 
@@ -74,8 +74,8 @@ Balance-holding accounts in the shared space, converting the entire net worth to
 - Each rule defines a description, schedule, currency, and, when applicable, a category, personal or shared scope, and a planned account or card. Examples include subscriptions, taxes, utilities, and commitments such as insurance.
 - By default, a rule generates a pending bill. For a manual payment, confirmation pre-fills the last amount actually paid. The amount remains editable, along with the date and other confirmation details.
 - A rule can record a payment automatically if its date, amount, and account or card are defined. Automation records the transaction in the app; the actual bank or card payment still goes through the usual channels.
-- Upcoming due dates appear on the dashboard, with alerts on the phone and through Telegram. The proposal is to use PWA notifications on phones and one Telegram connection per user. The initial suggestion is to notify users seven days before the due date and again on the due date. Each notification must respect the privacy of its scope.
-- **Proposed automation criteria.** Create at most one occurrence per rule and period. Retries and restarts must not duplicate payments or notifications. Let users pause a rule or skip an occurrence. Make notifications outside the app generic by default, with no amounts or other private transaction details.
+- A payment calendar on the dashboard shows upcoming, overdue, and paid bills alongside credit card due dates. Alerts also go to phones and Telegram. The proposal is to use PWA notifications on phones and one Telegram connection per user. The initial suggestion is to notify users seven days before the due date and again on the due date. Each notification must respect the privacy of its scope.
+- **Proposed automation criteria.** Create at most one occurrence per rule and period. Retries and restarts must not duplicate payments or notifications. Let users pause or end a rule or skip an occurrence without removing payment history. Make notifications outside the app generic by default, with no amounts or other private transaction details.
 
 ## 8. Dashboards, reporting, and financial planning
 
@@ -126,16 +126,17 @@ flowchart LR
 
 | Release | What ships | How to verify it |
 | --- | --- | --- |
-| 1. Track and split expenses | Development environment, two users, private access, PWA, design system foundation, accounts and balances by currency, categories, quick entry and batch entry, transfers, shared expenses, and reimbursements. A basic dashboard and key CLI operations. | Log an expense on a phone and find it again. The dashboard and quick entry use shared tokens and BEM blocks. With incomes of $3,000,000 and $1,000,000, a $100,000 shared expense splits into $75,000 and $25,000. A partial reimbursement reduces the debt. One user cannot access the other user's private account by its ID. |
-| 2. Bills and payments | Credit cards, installments, statements, payments, subscriptions, taxes, utilities, and reminders on the dashboard, on phones, and through Telegram. | A shared purchase in three installments creates a share to reimburse each month. A statement with both ARS and USD balances accepts a partial payment. A manual recurrence pre-fills the last amount, and retrying an automatic rule still records only one transaction. |
-| 3. Reports and planning | Expanded dashboard, search, filters, reconciliation, CSV, budgets, goals, forecasts, net worth history, receipts, and categorization rules. Complete financial and administrative CLI operations. | Totals stay in their own currencies, reports distinguish purchases from installments, exports respect the user's scope, and users can correct suggested categories. |
-| 4. Credit card statement PDFs | Import a real bank statement, extract line items, and on confirmation automatically link clear matches and create identified new transactions. | The preview distinguishes matches, new transactions, and ambiguous cases. Ambiguous cases require review. Importing the same statement again does not duplicate transactions. Only the cardholder can see the PDF and the extracted data. |
+| 1. Personal expense tracker | Development environment, one user with private access, PWA, design system foundation, accounts with opening balances, categories, quick entry for income and expenses, transfers, basic transaction search and correction, and a dashboard with monthly spending and balances by currency. | Without setting up a household, log an expense on a phone, find it again, and correct it with its history intact. Check that a transfer updates both balances without adding to spending. Verify use of shared tokens and BEM blocks, and test a backup restore before storing real data. |
+| 2. Credit cards and recurring bills | Personal credit cards, installments, statements, payments, subscription management, tax and utility bills, a payment calendar, and reminders on the dashboard, on phones, and through Telegram. | The calendar distinguishes upcoming, overdue, and paid bills. A tax or utility payment pre-fills the last paid amount and allows a correction before confirmation. Retrying automatic recording still creates one transaction. An ARS and USD statement accepts a partial payment without counting card purchases a second time. |
+| 3. Shared household expenses | A second user, separate private finances, a shared space, expense splitting, shared installments and bills, reimbursements, and the balance breakdown by currency. | With incomes of $3,000,000 and $1,000,000, a $100,000 shared expense splits into $75,000 and $25,000. A partial reimbursement reduces the debt and appears in its breakdown. A shared purchase in three installments creates a share to reimburse each month. Neither user can access the other's private account by its ID. |
+| 4. Reports and planning | Expanded dashboard, advanced search and filters, favorites and batch entry, reconciliation, CSV, budgets, goals, forecasts, net worth history, receipts, and categorization rules. Complete financial and administrative CLI operations. | Totals stay in their own currencies, reports distinguish purchases from installments, exports respect the user's scope, and users can correct suggested categories. |
+| 5. Credit card statement PDFs | Import a real bank statement, extract line items, and on confirmation automatically link clear matches and create identified new transactions. | The preview distinguishes matches, new transactions, and ambiguous cases. Ambiguous cases require review. Importing the same statement again does not duplicate transactions. Only the cardholder can see the PDF and the extracted data. |
 
 ### Testing
 
 - **Unit tests.** Monetary precision, proportional and custom splits, income history, installment scheduling and rounding, debt, due dates, and recurring rules.
 - **PostgreSQL integration tests.** Atomic transfers, rule retries, access with both user profiles, deduplication, corrections, partial payments, refunds, and reimbursements. Verify that permissions also hold when looking up a record by an ID the user should not have access to, searching, and exporting.
-- **End-to-end validation.** Both users exercise the system on the mobile web app and CLI in the homelab. Verify a cross-currency transfer, a shared installment purchase, a partial payment, a reimbursement, notifications, reconciliation, and a restore. Validate the PDF importer in its release using a bank statement example with anonymized data where appropriate.
+- **End-to-end validation.** Verify personal mobile entry, a cross-currency transfer, and a restore in the first release. Add partial payments and notifications with personal bills, shared installments and reimbursements with the second user, and reconciliation and CLI workflows with reporting. Validate the PDF importer in its release using a bank statement example with anonymized data where appropriate.
 
 ## 11. Decisions to finalize during delivery
 
