@@ -1,141 +1,146 @@
-# Gestor de gastos familiar
+# Household Expense Tracker
 
-Documento de diseño y decisiones del proyecto. Describe qué debe resolver la aplicación, cómo se espera que funcione y cómo se verificará cada entrega. Las secciones de criterios propuestos dejan visibles los detalles que todavía pueden cambiar durante la implementación.
+This document records the project's design and decisions. It describes what the application must do, how it should work, and how each release will be verified. Proposed criteria highlight details that may still change during implementation.
 
-## 1. Objetivo
+## 1. Goal
 
-Dos personas pueden registrar sus finanzas personales y gestionar juntas los gastos de la casa. Cargar un movimiento desde el celular debe ser rápido. El dashboard debe mostrar saldos, próximos pagos y cuánto le corresponde pagar a cada uno.
+Two people can track their personal finances and manage household expenses together. Logging a transaction on a phone should be quick. The dashboard should show balances, upcoming payments, and how much each person owes.
 
-El producto es de uso interno y se alojará en el homelab. La primera entrega útil abarca carga rápida, cuentas, saldos y reparto de gastos. Las demás funciones se incorporan en las entregas de este documento.
+The app is for private use and will run in a homelab. The first useful release covers quick entry, accounts, balances, and expense splitting. Later releases add the remaining features described here.
 
-## 2. Decisiones del producto
+## 2. Product decisions
 
-| Tema | Decisión |
+| Topic | Decision |
 | --- | --- |
-| Usuarios | Dos usuarios con login propio, espacios personales privados y un espacio compartido para el hogar. |
-| Cuentas | Bancarias, efectivo y billeteras virtuales, entre otras. El espacio compartido registra gastos y deudas entre personas. Cada cuenta con saldo pertenece a una persona. |
-| Monedas | ARS, USD y BTC. Una cuenta puede tener varios saldos por moneda. ARS es la predeterminada y se muestra con `$`, USD con `US$` y BTC con su código. Los totales se presentan por moneda. |
-| Acceso | Aplicación web instalable como PWA, con prioridad móvil, conectada por LAN o Tailscale. |
-| Registro inicial | Carga manual individual o por lote. Los PDF de tarjeta se incorporan después. CSV sigue previsto como una función de intercambio y conciliación. |
-| Tecnología | Monorepo TypeScript con pnpm y Turborepo, Next.js, NestJS, CLI, REST/OpenAPI, PostgreSQL, Docker Compose y Dev Containers. |
-| Sistema de diseño | Base visual y componentes compartidos desde la primera entrega. Las clases CSS propias siguen BEM y se priorizan los bloques genéricos y reutilizables. |
-| Calidad | Principios SOLID, patrones de diseño aplicados donde resuelvan un problema y pruebas unitarias y de integración durante el desarrollo, con una verificación integral al final. |
+| Users | Two users with separate logins, private personal spaces, and a shared household space. |
+| Accounts | Bank accounts, cash, and digital wallets, among others. The shared space tracks expenses and debts between the two people. Every balance-holding account belongs to one person. |
+| Currencies | ARS, USD, and BTC. An account can have balances in multiple currencies. ARS is the default and displays as `$`, USD as `US$`, and BTC by its code. Totals are shown per currency. |
+| Access | An installable, mobile-first web app (PWA) accessible over LAN or Tailscale. |
+| Initial entry | Manual entry, one transaction at a time or in batches. Credit card statement PDFs come later. CSV is still planned for data exchange and reconciliation. |
+| Technology | TypeScript monorepo with pnpm and Turborepo, Next.js, NestJS, a CLI, REST/OpenAPI, PostgreSQL, Docker Compose, and Dev Containers. |
+| Design system | Ship a shared visual foundation and components in the first release. Use BEM for custom CSS classes and favor generic, reusable blocks. |
+| Quality | Follow SOLID principles, apply design patterns when they solve a problem, and run unit and integration tests during development, followed by end-to-end validation. |
 
-Las cuentas con saldo en el espacio compartido, la conversión general del patrimonio, la sincronización de movimientos sin conexión y la integración con Home Assistant quedan fuera del alcance acordado. La conversión efectiva de moneda sigue disponible al mover dinero entre cuentas.
+Balance-holding accounts in the shared space, converting the entire net worth to a single currency, offline transaction sync, and Home Assistant integration are out of scope. Users can still exchange currencies when transferring money between accounts.
 
-## 3. Privacidad y permisos
+## 3. Privacy and permissions
 
-- Cada usuario ve sus cuentas, saldos, tarjetas, ingresos, gastos y comprobantes personales. El otro usuario solo puede ver la información que pertenece al espacio compartido.
-- Ambos pueden ver y editar gastos comunes. El historial registra autor, fecha y cambios. Los gastos comunes muestran concepto, importe, moneda, quién pagó y qué parte corresponde a cada persona. El nombre, saldo y movimientos de la cuenta privada y el resto del resumen de tarjeta permanecen en el espacio de su titular.
-- El administrador crea y gestiona usuarios. Ese rol no concede acceso a las finanzas privadas de la otra persona desde la aplicación. Los permisos se aplican en el backend y abarcan la web, la CLI, el dashboard, la búsqueda, los comprobantes y las exportaciones.
-- El ingreso de referencia se ingresa de forma individual. Si una persona conoce su ingreso y el reparto exacto, puede deducir el ingreso de referencia de la otra. Quienes administren el servidor o tengan acceso directo a PostgreSQL o a sus copias tienen acceso técnico a esos datos.
+- Each user can see their own accounts, balances, cards, income, expenses, and receipts. The other user can see only information that belongs to the shared space.
+- Both users can view and edit shared expenses. The audit history records who changed what and when. Shared expenses show the description, amount, currency, who paid, and each person's share. The name, balance, and transactions of the private account, and the rest of the card statement, remain visible only to the account or card owner.
+- The administrator creates and manages users. This role does not grant access to the other person's private finances through the app. The backend enforces permissions for the web app, CLI, dashboard, search, receipts, and exports.
+- Each user enters their own reference income. A person who knows their own income and the exact split can infer the other person's reference income. Anyone who administers the server or has direct access to PostgreSQL or its backups can access this data.
 
-## 4. Registro y saldos
+## 4. Transactions and balances
 
-| Concepto | Comportamiento acordado |
+| Concept | Agreed behavior |
 | --- | --- |
-| Ingreso o egreso | Registra importe, moneda, fecha, categoría y cuenta o tarjeta según corresponda. El formulario rápido prioriza los campos necesarios y permite agregar detalles. |
-| Cuenta y método de pago | La cuenta identifica el origen o destino del dinero. El método indica cómo se pagó, por ejemplo transferencia, débito, crédito, QR o efectivo. |
-| Transferencia | Mueve saldo entre cuentas o entre monedas de una misma cuenta. Se registran las dos puntas, la moneda y el importe de cada lado. La comisión, si existe, queda identificada. El monto transferido se excluye de los ingresos y egresos. |
-| Saldo inicial y ajuste | Permiten empezar con el saldo real y corregir diferencias. Conservan su motivo y su historial. La conciliación compara el saldo registrado con un saldo de referencia. |
-| Categorías | Catálogo compartido y editable de ingresos y egresos, con iconos y subcategorías. Un gasto puede dividirse en varias categorías. La suma de sus partes coincide con el importe del gasto. |
-| Alta rápida | Formulario individual, favoritos y carga múltiple con validación visible por fila. Por defecto se usa ARS. La persona puede corregir los datos antes de confirmar. |
+| Income or expense | Records the amount, currency, date, category, and relevant account or card. Quick entry prioritizes required fields and lets users add details. |
+| Account and payment method | The account identifies where money comes from or where it goes. The method describes how the payment was made: for example, bank transfer, debit card, credit card, QR code, or cash. |
+| Transfer | Moves money between accounts or between currencies within the same account. Records both sides, including their currencies and amounts. Any fee is identified separately. The transferred amount is excluded from income and expense totals. |
+| Opening balance and adjustment | Let users start with their actual balance and correct discrepancies. Keep the reason and history. Reconciliation compares the recorded balance with a reference balance. |
+| Categories | A shared, editable catalog of income and expense categories with icons and subcategories. An expense can span several categories. The parts must add up to the expense total. |
+| Quick entry | A single-transaction form, favorites, and batch entry with visible per-row validation. ARS is the default. Users can correct entries before confirming. |
 
-**Criterios técnicos propuestos.** Usar aritmética exacta en TypeScript y PostgreSQL. Serializar importes como cadenas decimales en los contratos y definir precisión por moneda. Guardar las dos puntas de una transferencia dentro de la misma transacción. Distinguir una operación financiera de una corrección y conservar el registro original en su historial. En una conversión, guardar los importes reales de ambos lados y conservar la comisión en su propia moneda.
+**Proposed technical criteria.** Use exact arithmetic in TypeScript and PostgreSQL. Serialize amounts as decimal strings in contracts and define precision per currency. Save both sides of a transfer in the same database transaction. Distinguish financial transactions from corrections and preserve the original record in the audit history. For currency exchanges, store the actual amounts on both sides and record any fee in its own currency.
 
-## 5. Gastos compartidos y reembolsos
+## 5. Shared expenses and reimbursements
 
-1. Cada persona carga manualmente su ingreso neto mensual de referencia. La participación de cada una es su ingreso dividido por la suma de ambos ingresos.
-2. La regla tiene vigencia. Cada gasto guarda el reparto aplicado según la fecha del gasto. Un cambio posterior en ingresos no recalcula gastos anteriores.
-3. Para un gasto puntual se puede modificar el porcentaje de cada persona, usar 50/50 o indicar importes fijos. La suma de las participaciones debe coincidir con el total en su moneda.
-4. La persona que paga registra el gasto común y su cuenta personal refleja el pago. En el espacio del hogar se calcula el saldo entre ambos, separado por moneda.
-5. Un reembolso total o parcial reduce ese saldo y queda en el historial. El gasto común se registra una sola vez. Un reembolso puede reflejarse en las cuentas personales correspondientes sin incrementar el consumo de la pareja.
+1. Each person manually enters their net monthly reference income. Each person's share is their income divided by the sum of both incomes.
+2. The split rule has an effective date. Each expense stores the split that applied on its date. Later income changes do not recalculate earlier expenses.
+3. For an individual expense, users can override each person's percentage, split it 50/50, or enter fixed amounts. The shares must add up to the total in the expense currency.
+4. The person who pays records the shared expense, and their personal account reflects the payment. The household space calculates the balance between the two people separately for each currency.
+5. A full or partial reimbursement reduces that balance and stays in the audit history. The shared expense is recorded only once. Reimbursements can appear in the relevant personal accounts without increasing household spending.
 
-**Ejemplo.** Con ingresos de $3.000.000 y $1.000.000, el reparto es 75 % y 25 %. Si la primera persona paga una compra de $100.000, la segunda le debe $25.000. Después de un reembolso de $10.000, le debe $15.000.
+**Example.** With incomes of $3,000,000 and $1,000,000, the split is 75% and 25%. If the first person pays $100,000 for a purchase, the second owes them $25,000. After a $10,000 reimbursement, the remaining balance is $15,000.
 
-**Criterios propuestos.** Si falta un ingreso de referencia o la suma es cero, solicitar un reparto explícito para ese gasto. Redondear a la unidad mínima de la moneda con un criterio determinista y preservar la suma exacta. La liquidación se hace en la moneda de la deuda. Ante un pago en otra moneda, registrar de forma explícita los importes y la equivalencia acordada. Cada titular puede asociar a su cuenta privada la parte del reembolso que le corresponda. Si un gasto se corrige después de un reembolso, ajustar el saldo resultante y conservar ambas operaciones.
+**Proposed criteria.** If either reference income is missing or their sum is zero, ask for an explicit split for that expense. Round to the currency's smallest unit using a deterministic rule and preserve the exact total. Settle in the currency of the debt. If a payment is made in another currency, explicitly record the amounts and the agreed equivalence. Each person can link their side of a reimbursement to their own private account. If a shared expense is corrected after a reimbursement, adjust the resulting balance and retain both transactions.
 
-## 6. Tarjetas de crédito
+## 6. Credit cards
 
-- Cada tarjeta pertenece a un usuario. Una compra registra el importe original y un plan de 1, 2, 3, 4, 5, 6, 9, 12, 18 o 24 cuotas.
-- Cada ciclo tiene cierre y vencimiento. Las fechas sugeridas son editables por período y se puede corregir la primera cuota. Un resumen puede contener componentes en ARS y USD, cargos adicionales y devoluciones.
-- Los pagos completos o parciales se registran con fecha, cuenta, importe y moneda. Reducen la deuda del resumen y el saldo de la cuenta que pagó. El gasto se puede consultar por fecha de compra o por mes de cuota. Ambas vistas usan el mismo origen y no se suman entre sí.
-- Una compra común con tarjeta aparece en el espacio compartido desde que se registra. El titular paga la tarjeta y la otra persona le devuelve su parte de cada cuota mes a mes. Solo se exponen los ítems compartidos, su parte y su estado.
-- **Criterio propuesto para el ciclo.** Mostrar la parte de las cuotas futuras como prevista. Incorporar la parte del mes al saldo a liquidar cuando se cierre el resumen correspondiente. Guardar el reparto de la compra para sus cuotas. Corregir diferencias con ajustes que dejan trazabilidad.
+- Each card belongs to one user. A purchase records the original amount and an installment plan of 1, 2, 3, 4, 5, 6, 9, 12, 18, or 24 installments.
+- Each billing cycle has a closing date and a due date. Users can edit the suggested dates for each period and correct the first installment. A statement can contain ARS and USD amounts, additional charges, and refunds.
+- Full and partial payments record the date, account, amount, and currency. They reduce both the outstanding statement balance and the balance of the account used to pay. Users can view expenses by purchase date or installment month. Both views use the same underlying records and are not added together.
+- A shared card purchase is visible in the household space as soon as it is recorded. The cardholder pays the card, and the other person reimburses their share of each installment month by month. Only shared items, the other person's share, and the item status are exposed.
+- **Proposed billing cycle behavior.** Show each person's share of future installments as expected. Add the current month's share to the balance due for settlement when the corresponding statement closes. Keep the purchase split for its installments. Correct discrepancies with auditable adjustments.
 
-| Compra común de $120.000 en tres cuotas | Importe por mes |
+| Shared purchase of $120,000 in three installments | Monthly amount |
 | --- | ---: |
-| Cuota que abona el titular, con participación del 75 % | $40.000 |
-| Parte del titular | $30.000 |
-| Parte a reembolsar por la otra persona | $10.000 |
+| Installment paid by the cardholder, whose share is 75% | $40,000 |
+| Cardholder's share | $30,000 |
+| Amount the other person reimburses | $10,000 |
 
-## 7. Suscripciones, impuestos, servicios y avisos
+## 7. Subscriptions, taxes, utilities, and reminders
 
-- Cada regla define concepto, calendario, moneda y, cuando corresponda, categoría, ámbito personal o común y cuenta o tarjeta prevista. Se contemplan suscripciones, impuestos, servicios y compromisos como un seguro.
-- Por defecto se genera un vencimiento pendiente. Para un pago manual se precarga el último importe efectivamente pagado, que queda editable, junto con la fecha y los demás datos de confirmación.
-- Una regla se puede configurar para registrar el pago automáticamente si tiene fecha, importe y cuenta o tarjeta definidos. La automatización registra el movimiento en la aplicación. La cuenta bancaria o tarjeta se paga por los canales habituales.
-- Los vencimientos se ven en el dashboard, con avisos en el celular y por Telegram. Se propone usar notificaciones de la PWA para el celular y una conexión de Telegram por persona. La anticipación inicial sugerida es siete días y el día del vencimiento. Cada aviso debe respetar la privacidad del ámbito correspondiente.
-- **Criterios propuestos para automatización.** Crear como máximo una ocurrencia por regla y período. Las repeticiones o reinicios no deben duplicar pagos ni avisos. Permitir pausar una regla o saltar una ocurrencia. Enviar avisos genéricos fuera de la app por defecto, sin importes ni datos privados del movimiento.
+- Each rule defines a description, schedule, currency, and, when applicable, a category, personal or shared scope, and a planned account or card. Examples include subscriptions, taxes, utilities, and commitments such as insurance.
+- By default, a rule generates a pending bill. For a manual payment, confirmation pre-fills the last amount actually paid. The amount remains editable, along with the date and other confirmation details.
+- A rule can record a payment automatically if its date, amount, and account or card are defined. Automation records the transaction in the app; the actual bank or card payment still goes through the usual channels.
+- Upcoming due dates appear on the dashboard, with alerts on the phone and through Telegram. The proposal is to use PWA notifications on phones and one Telegram connection per user. The initial suggestion is to notify users seven days before the due date and again on the due date. Each notification must respect the privacy of its scope.
+- **Proposed automation criteria.** Create at most one occurrence per rule and period. Retries and restarts must not duplicate payments or notifications. Let users pause a rule or skip an occurrence. Make notifications outside the app generic by default, with no amounts or other private transaction details.
 
-## 8. Dashboard, consultas y planificación financiera
+## 8. Dashboards, reporting, and financial planning
 
-- **Dashboard personal.** Saldos por moneda y cuenta, ingresos y egresos del mes, próximos vencimientos, tarjetas y accesos rápidos a ingreso, gasto, transferencia y carga múltiple.
-- **Dashboard compartido.** Gastos de la casa, cuánto pagó y cuánto le corresponde a cada persona, cuotas y próximos vencimientos comunes, y saldo a liquidar por moneda.
-- **Consultas.** Búsqueda y filtros por período, ámbito, moneda, categoría y otros campos que el usuario pueda ver. Historial y conciliación de saldos.
-- **Planificación.** Presupuestos por categoría y metas de ahorro, en espacios personales y compartidos. Metas con aportes registrados, proyección de gastos y evolución del patrimonio por moneda.
-- **Archivos y reglas.** Adjuntar comprobantes con la misma visibilidad del movimiento. Importar y exportar CSV. Las reglas editables de comercio o descripción sugieren una categoría y permiten corregirla manualmente.
-- **CLI.** Operaciones financieras y administración. Usa los mismos casos de uso y permisos que la web. Las operaciones por lote deben indicar qué se procesó y qué requiere corrección.
+- **Personal dashboard.** Balances by currency and account, monthly income and expenses, upcoming bills, credit cards, and shortcuts for income, expenses, transfers, and batch entry.
+- **Shared dashboard.** Household expenses, how much each person paid and owes, shared installments and upcoming bills, and the balance to settle by currency.
+- **Reporting.** Search and filter by period, scope, currency, category, and any other fields the user can access. View transaction history and reconcile balances.
+- **Planning.** Category budgets and savings goals in personal and shared spaces. Goals with tracked contributions, expense forecasts, and net worth trends by currency.
+- **Files and rules.** Attach receipts with the same visibility as the parent transaction. Import and export CSV. Editable merchant or description rules suggest a category that users can override.
+- **CLI.** Financial and administrative operations use the same use cases and permissions as the web app. Batch operations report what was processed and what needs correction.
 
-## 9. Diseño técnico
+## 9. Technical design
 
 ```mermaid
 flowchart LR
-    Web[Next.js y PWA] -->|REST y OpenAPI| API[NestJS]
-    CLI[CLI TypeScript] -->|REST y OpenAPI| API
+    Web[Next.js and PWA] -->|REST and OpenAPI| API[NestJS]
+    CLI[TypeScript CLI] -->|REST and OpenAPI| API
     API --> DB[(PostgreSQL)]
-    API --> Files[Comprobantes]
-    API --> Alerts[Notificaciones PWA y Telegram]
+    API --> Files[Receipts]
+    API --> Alerts[PWA and Telegram notifications]
 ```
 
-- **Monorepo.** Next.js, NestJS y CLI como aplicaciones del mismo workspace. Compartir contratos y configuración cuando tengan consumidores claros. Los clientes no acceden directamente a PostgreSQL.
-- **Módulos propuestos.** Identidad y permisos, cuentas y movimientos, gastos compartidos y liquidaciones, tarjetas y resúmenes, recurrencias y avisos, categorías y reglas, consultas y planificación financiera, archivos e importaciones.
-- **Responsabilidades.** NestJS aplica las reglas monetarias y de acceso y coordina las operaciones. Next.js presenta y valida la entrada para mejorar la experiencia. La CLI consume los mismos contratos y conserva las mismas garantías.
-- **Patrones propuestos.** Casos de uso para acciones como transferir, registrar una compra y liquidar un reembolso. Repositorios y transacciones donde las operaciones necesitan consistencia. Adaptadores para canales de notificación y formatos de PDF. Inyectar dependencias como el reloj para verificar cierres y vencimientos sin depender de la fecha real. Añadir abstracciones según el problema que resuelvan.
-- **Persistencia y tiempo.** Definir migraciones reproducibles, restricciones de consistencia y claves que eviten duplicados cuando una operación se reintenta. Mantener fechas de presupuesto, cierre y vencimiento como fechas de negocio. Usar la zona horaria del hogar para calendarios y UTC para instantes de auditoría. Se propone iniciar con la zona de Buenos Aires.
+- **Monorepo.** Next.js, NestJS, and the CLI are applications in the same workspace. Share contracts and configuration when there are clear consumers. Clients do not access PostgreSQL directly.
+- **Proposed modules.** Identity and permissions; accounts and transactions; shared expenses and settlement; credit cards and statements; recurring bills and reminders; categories and rules; reporting and financial planning; files and imports.
+- **Responsibilities.** NestJS enforces financial and access rules and coordinates operations. Next.js presents the interface and validates input to improve the experience. The CLI uses the same contracts and preserves the same guarantees.
+- **Proposed patterns.** Use cases for actions such as making a transfer, recording a purchase, and settling a reimbursement. Repositories and database transactions where operations need consistency. Adapters for notification channels and PDF formats. Inject dependencies such as a clock to verify statement closings and due dates without relying on the current date. Add abstractions when they solve a concrete problem.
+- **Persistence and time.** Define reproducible migrations, consistency constraints, and keys to prevent duplicates when operations are retried. Store budget, closing, and due dates as business dates. Use the household timezone for schedules and UTC for audit timestamps. Buenos Aires is the proposed initial timezone.
 
-### Sistema de diseño del frontend
+### Repository language
 
-- Centralizar color, tipografía, espaciado, radios, sombras y estados de interacción en tokens compartidos. Empezar con los componentes que necesitan el dashboard y la carga rápida, como botones, campos, tarjetas, selectores, tablas y avisos. Documentar sus variantes y estados conforme se incorporen.
-- Usar BEM para las clases CSS propias: `.bloque`, `.bloque__elemento` y `.bloque--modificador`. Usar nombres en minúsculas y separar palabras con guiones. Un modificador acompaña a la clase base, por ejemplo `button button--primary`.
-- Dar a los bloques nombres que describan su función de interfaz y permitan reusarlos en distintas pantallas. Por ejemplo, `.card__title` sirve tanto para una cuenta como para un resumen, `.form-field__label` para formularios distintos y `.badge--overdue` para distintos vencimientos.
-- Componer pantallas con los bloques compartidos. Cuando una sección necesite una estructura propia, puede tener un bloque específico como `.transaction-form` y reutilizar dentro los campos y botones del sistema de diseño.
-- Verificar que los componentes funcionen en el celular y con teclado, preserven el foco visible y comuniquen el estado de error con un mensaje además del color.
+- Use English for repository documentation, code, identifiers (including variables, functions, types, and CSS classes), developer comments, tests, and commit messages.
+- Keep user-facing app and mockup copy in Rioplatense Spanish. Do not translate localized strings just to make source code English.
 
-### Desarrollo y despliegue
+### Frontend design system
 
-- Dev Containers y Docker Compose para que el monorepo y PostgreSQL arranquen con un entorno reproducible. Documentar comandos para levantar el proyecto, migrar la base y ejecutar pruebas.
-- En el mini PC, usar Proxmox y desplegar los contenedores con Portainer. Nginx atiende la web y la API. LAN y Tailscale limitan el acceso. Configurar HTTPS para el uso móvil y las notificaciones de la PWA. Las credenciales y secretos quedan en la configuración del entorno.
-- Hay un solo mini PC y todavía no hay NAS ni Proxmox Backup Server. Como arranque, programar copias de PostgreSQL y comprobantes en un destino local separado de los volúmenes de la aplicación y verificar una restauración. Una copia local no cubre la pérdida del equipo. Queda pendiente elegir un medio externo o remoto y definir retención y objetivos de recuperación.
+- Centralize color, typography, spacing, corner radii, shadows, and interaction states in shared tokens. Start with components used by the dashboard and quick entry: buttons, fields, cards, selectors, tables, and alerts. Document their variants and states as they are added.
+- Use BEM for custom CSS classes: `.block`, `.block__element`, and `.block--modifier`. Use lowercase names with hyphens between words. A modifier accompanies the base class, for example `button button--primary`.
+- Name blocks by their UI function so they can be reused across screens. For example, `.card__title` works on both an account and a statement, `.form-field__label` works in different forms, and `.badge--overdue` works for different kinds of bills.
+- Build screens from shared blocks. When a section needs its own structure, use a specific block such as `.transaction-form` while reusing the design system fields and buttons inside it.
+- Verify that components work on a phone and with a keyboard, keep focus visible, and communicate errors with a message as well as color.
 
-## 10. Orden de entrega y criterios de aceptación
+### Development and deployment
 
-| Entrega | Qué queda disponible | Cómo se verifica |
+- Use Dev Containers and Docker Compose to run the monorepo and PostgreSQL in a reproducible environment. Document the commands to start the project, migrate the database, and run tests.
+- Run Proxmox on the mini PC and deploy the containers with Portainer. Nginx serves the web app and the API. LAN and Tailscale restrict access. Configure HTTPS for mobile use and PWA notifications. Keep credentials and secrets in environment configuration.
+- There is one mini PC and no NAS or Proxmox Backup Server yet. Start by scheduling backups of PostgreSQL and receipts to a local destination separate from the app volumes, and verify a restore. A local backup does not protect against loss of the machine. Choosing an external or remote destination and defining retention and recovery objectives remain open.
+
+## 10. Release order and acceptance criteria
+
+| Release | What ships | How to verify it |
 | --- | --- | --- |
-| 1. Registro y reparto | Entorno de desarrollo, dos usuarios, acceso privado, PWA, base del sistema de diseño, cuentas y saldos por moneda, categorías, alta rápida, movimientos múltiples, transferencias, gastos compartidos y reembolsos. Dashboard básico y operaciones clave de la CLI. | Desde el celular se carga y encuentra un gasto. El dashboard y la carga rápida usan tokens y bloques compartidos con clases BEM. Con ingresos de $3.000.000 y $1.000.000, un gasto común de $100.000 se reparte en $75.000 y $25.000. Un reembolso parcial reduce la deuda. Un usuario no puede recuperar una cuenta privada ajena por su identificador. |
-| 2. Compromisos y pagos | Tarjetas, cuotas, resúmenes, pagos, suscripciones, impuestos, servicios y avisos por dashboard, celular y Telegram. | Una compra compartida en tres cuotas genera una parte a reembolsar por mes. Un resumen en ARS y USD admite un pago parcial. Una recurrencia manual precarga el último importe, y reintentar una regla automática conserva un solo movimiento. |
-| 3. Informes y planificación | Dashboard ampliado, buscador, filtros, conciliación, CSV, presupuestos, metas, proyecciones, patrimonio histórico, comprobantes y reglas de categorización. Completar las operaciones y la administración por CLI. | Los totales mantienen su moneda, los informes distinguen compra de cuota, una exportación respeta el ámbito visible y el usuario puede corregir la categoría sugerida. |
-| 4. PDF de tarjeta | Importar un resumen real del banco, extraer los ítems y, al confirmar la importación, vincular automáticamente las coincidencias claras y crear las operaciones nuevas identificadas. | La vista previa distingue coincidencias, altas y casos ambiguos. Los casos ambiguos requieren revisión. Reimportar el mismo resumen no duplica movimientos. El PDF y los datos extraídos mantienen la visibilidad del titular. |
+| 1. Track and split expenses | Development environment, two users, private access, PWA, design system foundation, accounts and balances by currency, categories, quick entry and batch entry, transfers, shared expenses, and reimbursements. A basic dashboard and key CLI operations. | Log an expense on a phone and find it again. The dashboard and quick entry use shared tokens and BEM blocks. With incomes of $3,000,000 and $1,000,000, a $100,000 shared expense splits into $75,000 and $25,000. A partial reimbursement reduces the debt. One user cannot access the other user's private account by its ID. |
+| 2. Bills and payments | Credit cards, installments, statements, payments, subscriptions, taxes, utilities, and reminders on the dashboard, on phones, and through Telegram. | A shared purchase in three installments creates a share to reimburse each month. A statement with both ARS and USD balances accepts a partial payment. A manual recurrence pre-fills the last amount, and retrying an automatic rule still records only one transaction. |
+| 3. Reports and planning | Expanded dashboard, search, filters, reconciliation, CSV, budgets, goals, forecasts, net worth history, receipts, and categorization rules. Complete financial and administrative CLI operations. | Totals stay in their own currencies, reports distinguish purchases from installments, exports respect the user's scope, and users can correct suggested categories. |
+| 4. Credit card statement PDFs | Import a real bank statement, extract line items, and on confirmation automatically link clear matches and create identified new transactions. | The preview distinguishes matches, new transactions, and ambiguous cases. Ambiguous cases require review. Importing the same statement again does not duplicate transactions. Only the cardholder can see the PDF and the extracted data. |
 
-### Pruebas
+### Testing
 
-- **Unitarias.** Precisión monetaria, reparto proporcional y por excepción, evolución histórica de ingresos, calendario y redondeo de cuotas, deuda, vencimientos y recurrencias.
-- **Integración con PostgreSQL.** Transferencias atómicas, reglas que se reintentan, acceso con ambos perfiles, deduplicación, correcciones, pagos parciales, devoluciones y reembolsos. Probar que los permisos se cumplan también al consultar un identificador ajeno, buscar o exportar.
-- **Validación final.** Recorrido de los dos usuarios con web móvil y CLI en el homelab. Probar una transferencia entre monedas, compra común en cuotas, pago parcial, reembolso, avisos, conciliación y restauración. Los casos del importador PDF se validan en su entrega con un ejemplo del banco y datos anonimizados cuando corresponda.
+- **Unit tests.** Monetary precision, proportional and custom splits, income history, installment scheduling and rounding, debt, due dates, and recurring rules.
+- **PostgreSQL integration tests.** Atomic transfers, rule retries, access with both user profiles, deduplication, corrections, partial payments, refunds, and reimbursements. Verify that permissions also hold when looking up a record by an ID the user should not have access to, searching, and exporting.
+- **End-to-end validation.** Both users exercise the system on the mobile web app and CLI in the homelab. Verify a cross-currency transfer, a shared installment purchase, a partial payment, a reimbursement, notifications, reconciliation, and a restore. Validate the PDF importer in its release using a bank statement example with anonymized data where appropriate.
 
-## 11. Detalles por cerrar durante las entregas
+## 11. Decisions to finalize during delivery
 
-- Definir esquema, ORM o acceso SQL, migraciones, convenciones de errores, CI y librerías de interfaz. Son decisiones de implementación. No cambian las reglas del producto acordadas.
-- Precisar redondeos, fecha de exigibilidad de la parte compartida de la cuota y tratamiento de cambios en resúmenes ya liquidados junto con sus pruebas.
-- Confirmar anticipación de notificaciones y comprobar el soporte de notificaciones en los celulares que se usarán.
-- Elegir retención y destino externo de copias cuando haya uno disponible.
-- Antes de la entrega PDF, obtener un resumen voluntariamente aportado y confirmar los formatos del banco, la calidad de extracción y los casos que requieren revisión.
+- Define the schema, ORM or SQL access strategy, migrations, error conventions, CI, and UI libraries. These are implementation decisions and do not change the agreed product rules.
+- Finalize rounding, when a shared installment becomes due for settlement, and how to handle changes to statements after settlement, together with their tests.
+- Confirm notification lead times and verify notification support on the phones that will be used.
+- Choose backup retention and an external destination when one becomes available.
+- Before the PDF release, obtain a voluntarily provided statement and confirm the bank's formats, extraction quality, and which cases need review.

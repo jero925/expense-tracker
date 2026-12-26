@@ -1,21 +1,25 @@
-# Gestor de gastos familiar
+# Household Expense Tracker
 
-Aplicación web instalable (PWA) para que dos personas registren sus finanzas personales y repartan los gastos del hogar. La prioridad es cargar un gasto rápido desde el celular y saber cuánto le corresponde pagar a cada persona, sin compartir los saldos ni los movimientos privados.
+An installable web app (PWA) for two people to track their personal finances and split household expenses. The priority is to log an expense quickly on a phone and see what each person owes without revealing private balances or transactions.
 
-**Estado:** el proyecto está en etapa de planificación. Todavía no hay una aplicación que se pueda ejecutar.
+**Status:** The project is in the planning stage. There is no runnable application yet.
 
-## Hoja de ruta
+## Roadmap
 
-| Entrega | Alcance |
+| Release | Scope |
 | --- | --- |
-| 1. Registro y reparto | Cuentas y saldos por moneda, carga rápida de movimientos, transferencias, gastos compartidos y reembolsos. |
-| 2. Compromisos y pagos | Tarjetas, cuotas, resúmenes, pagos parciales, vencimientos y avisos. |
-| 3. Informes y planificación | Búsqueda, conciliación, CSV, presupuestos, metas y comprobantes. |
-| 4. PDF de tarjeta | Importación de resúmenes con vista previa y revisión de coincidencias ambiguas. |
+| 1. Track and split expenses | Accounts and balances by currency, quick transaction entry, transfers, shared expenses, and reimbursements. |
+| 2. Bills and payments | Credit cards, installments, statements, partial payments, due dates, and reminders. |
+| 3. Reports and planning | Search, reconciliation, CSV, budgets, goals, and receipts. |
+| 4. Credit card statement PDFs | Statement imports with a preview and review of ambiguous matches. |
 
-La arquitectura prevista es un monorepo TypeScript con pnpm y Turborepo: Next.js para la web, NestJS para la API, una CLI que consume la misma API y PostgreSQL para los datos. El despliegue está pensado para un homelab, con acceso por LAN o Tailscale.
+The planned architecture is a TypeScript monorepo with pnpm and Turborepo: Next.js for the web app, NestJS for the API, a CLI that uses the same API, and PostgreSQL for persistence. The app is intended for a homelab deployment accessed over LAN or Tailscale.
 
-## Documentación y seguimiento
+## Documentation and tracking
 
-- [Plan del proyecto](docs/plan.md): reglas del producto, arquitectura y criterios de aceptación por entrega.
-- [GitHub Issues](https://github.com/jero925/expense-tracker/issues): seguimiento del trabajo.
+- [Project plan](docs/plan.md): product rules, architecture, and acceptance criteria for each release.
+- [GitHub Issues](https://github.com/jero925/expense-tracker/issues): work tracking.
+
+## Contributing
+
+Write documentation and code in English, including identifiers, comments, and tests. Keep user-facing app and mockup copy in Rioplatense Spanish.
