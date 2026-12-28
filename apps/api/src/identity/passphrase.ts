@@ -7,6 +7,7 @@ const prefix = `scrypt$${options.N}$${options.r}$${options.p}$`;
 const nonHex = /[^a-f0-9]/;
 
 // Only used to exercise the same derivation for accounts without credentials.
+export const dummyPassphraseHash = `${prefix}${'00'.repeat(saltBytes)}$${'00'.repeat(keyBytes)}`;
 
 function derive(passphrase: string, salt: Buffer): Promise<Buffer> {
   return new Promise((resolve, reject) => {
