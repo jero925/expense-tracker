@@ -20,6 +20,7 @@ model User {
   id              String           @id @default(uuid(7)) @db.Uuid
   email           String           @unique @db.Text
   localCredential LocalCredential?
+  authSessions    AuthSession[]
 
   @@map("user")
 }
@@ -30,4 +31,16 @@ model LocalCredential {
   user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("local_credential")
+}
+
+model AuthSession {
+  tokenDigest String    @id @map("token_digest") @db.Text
+  userId      String    @map("user_id") @db.Uuid
+  createdAt   DateTime  @map("created_at") @db.Timestamptz(3)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("auth_session")
 }

@@ -8,3 +8,4 @@ export const passphraseSchema = z.string().refine((value) => {
   return length >= minPassphraseLength && length <= maxPassphraseLength && value.trim() !== ''
     && !/[\r\n\0\p{Surrogate}]/u.test(value);
 });
+export const loginSchema = z.strictObject({ email: emailSchema, passphrase: passphraseSchema });
