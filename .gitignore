@@ -1,0 +1,8 @@
+node_modules/
+.turbo/
+dist/
+dist-test/
+/apps/api/src/generated/prisma/
+.env
+.env.*
+!.env.example
