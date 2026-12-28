@@ -23,6 +23,13 @@ export class DatabaseService implements OnModuleDestroy {
     this.client = databaseUrl ? createDatabaseClient(databaseUrl) : undefined;
   }
 
+  requireClient(): PrismaClient {
+    if (!this.client) {
+      throw new Error('Database is not configured.');
+    }
+    return this.client;
+  }
+
   async check(): Promise<void> {
     if (!this.client) {
       throw new Error('Database is not configured.');

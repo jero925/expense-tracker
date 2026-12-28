@@ -35,6 +35,27 @@ Prisma generates the client into `apps/api/src/generated/prisma` (ignored by Git
 
 After applying the migration and starting the API, run `curl --fail http://localhost:3001/ready`. Expect HTTP 200 and `{ "status": "ready" }`. If the API cannot query the currency table (including when no database is configured), expect a generic HTTP 503. `/health` still returns HTTP 200.
 
+## Provision the first local user
+
+In the Dev Container, apply the local migrations above before provisioning. Prisma installs the currencies, then creates the user and local credential tables. The migrations do not create a user.
+
+Build the API with `pnpm --filter @expense-tracker/api build`. Check usage with `pnpm --filter @expense-tracker/api --silent run provision:user --help`. This operator command uses the local `DATABASE_URL`; it does not start the API or expose a signup endpoint.
+
+Run this in Bash with your chosen email. Enter a 15–256 character passphrase when prompted. The terminal does not echo it, and the command receives it only on stdin.
+
+```bash
+(
+  set +ax
+  unset -v passphrase
+  if IFS= read -r -s -p 'Passphrase: ' passphrase; then
+    printf '\n' >&2
+    printf '%s\n' "$passphrase" | pnpm --filter @expense-tracker/api --silent run provision:user operator@example.test
+  fi
+)
+```
+
+The command prints `User provisioned.` on success. It trims and lowercases the email, rejects duplicates without changing their credentials, and stores only a salted passphrase hash.
+
 ## Run the API tests
 
 ```sh
@@ -43,7 +64,7 @@ pnpm --filter @expense-tracker/api test
 
 The default tests do not connect to PostgreSQL. With Node.js 24 and pnpm 12.6.0, you can also run these tests and start the built API outside the Dev Container without a database.
 
-### Run the PostgreSQL integration test
+### Run the PostgreSQL integration tests
 
 Use a dedicated, disposable `expense_test` instance, never the development database. In its Dev Container workspace, run:
 
@@ -53,4 +74,4 @@ pnpm --filter @expense-tracker/api migrate:test
 pnpm --filter @expense-tracker/api test:integration
 ```
 
-Both commands require `TEST_DATABASE_URL` to point to `postgres-test:5432/expense_test` without URL query options. They never fall back to `DATABASE_URL`. The integration test checks the three migrated currency rows and HTTP readiness.
+Both commands require `TEST_DATABASE_URL` to point to `postgres-test:5432/expense_test` without URL query options. They never fall back to `DATABASE_URL`. The integration tests check the three migrated currency rows, HTTP readiness, and operator provisioning (UUIDv7, hash-only credential storage, and duplicate rejection without overwriting). The provisioning test leaves a synthetic test user in the disposable database.
