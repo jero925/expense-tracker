@@ -1,0 +1,9 @@
+{
+  "name": "Expense Tracker",
+  "dockerComposeFile": "compose.yaml",
+  "service": "workspace",
+  "workspaceFolder": "/workspaces/expense-tracker",
+  "remoteUser": "node",
+  "forwardPorts": [3001],
+  "shutdownAction": "stopCompose"
+}
