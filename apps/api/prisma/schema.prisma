@@ -15,3 +15,19 @@ model Currency {
 
   @@map("currency")
 }
+
+model User {
+  id              String           @id @default(uuid(7)) @db.Uuid
+  email           String           @unique @db.Text
+  localCredential LocalCredential?
+
+  @@map("user")
+}
+
+model LocalCredential {
+  userId         String @id @map("user_id") @db.Uuid
+  passphraseHash String @map("passphrase_hash") @db.Text
+  user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("local_credential")
+}

@@ -1,17 +1,14 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import type { StartupConfig } from './config';
-import { DatabaseService } from './database';
+import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
 import { ReadinessController } from './health/readiness.controller';
+import { IdentityModule } from './identity/identity.module';
 
 @Module({ controllers: [HealthController, ReadinessController] })
 export class AppModule {
   static register(config: StartupConfig): DynamicModule {
-    return {
-      module: AppModule,
-      providers: [
-        { provide: DatabaseService, useFactory: () => new DatabaseService(config.databaseUrl) },
-      ],
-    };
+    const database = DatabaseModule.register(config.databaseUrl);
+    return { module: AppModule, imports: [database, IdentityModule.register(database)] };
   }
 }

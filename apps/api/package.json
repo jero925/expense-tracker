@@ -6,6 +6,7 @@
     "generate": "prisma generate",
     "build": "pnpm run generate && tsc -p tsconfig.json",
     "start": "node dist/main.js",
+    "provision:user": "node dist/identity/provision-user.js",
     "test": "pnpm run generate && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
     "migrate:test": "prisma migrate deploy --config prisma.test.config.ts",
     "test:integration": "pnpm run generate && tsc -p tsconfig.test.json && node --test dist-test/test/*.integration.js"
