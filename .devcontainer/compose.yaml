@@ -2,9 +2,29 @@ services:
   workspace:
     build:
       context: .
-    command: sleep infinity
+    user: root
+    # The Dev Container connects as node; initialize only the Linux volume roots.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        chown node:node /workspaces/expense-tracker/node_modules /workspaces/expense-tracker/apps/api/node_modules
+        exec sleep infinity
+    environment:
+      DATABASE_URL: postgresql://expense_dev:local-dev-only@postgres:5432/expense_dev
+      TEST_DATABASE_URL: postgresql://expense_test:local-test-only@postgres-test:5432/expense_test
     volumes:
       - ..:/workspaces/expense-tracker
+      - type: volume
+        source: workspace-node-modules
+        target: /workspaces/expense-tracker/node_modules
+        volume:
+          nocopy: true
+      - type: volume
+        source: api-node-modules
+        target: /workspaces/expense-tracker/apps/api/node_modules
+        volume:
+          nocopy: true
     depends_on:
       postgres:
         condition: service_healthy
@@ -41,3 +61,5 @@ services:
 
 volumes:
   postgres-data:
+  workspace-node-modules:
+  api-node-modules:
