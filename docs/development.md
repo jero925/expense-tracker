@@ -1,3 +1,18 @@
+# Run the personal dashboard
+
+Open the frontend worktree root in its Dev Container. Rebuild the container if it was created before the web package was added. Run these commands from the repository root:
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm --filter @expense-tracker/web test
+pnpm --filter @expense-tracker/web build
+pnpm start:dev
+```
+
+Open `http://localhost:3000`. Check the balance cards, categories and recent movements at 320, 390 and 1440 pixels. Use the keyboard to select **Claro** or **Oscuro**, reload to confirm the selection persists, then select **Sistema** and change the device preference.
+
+The dashboard uses synthetic view data and can also run directly on Node.js 24 and pnpm 12.6.0 without an API or database. The V1 API snapshot (`f1d8cb3`) defines `/health` and `/ready`. The backend foundation (`85e8f14`) adds the authentication endpoints documented below. The dashboard data shape is internal to the web app until the financial endpoints have a contract.
+
 # Run the API and its tests
 
 Reopen the repository root in a Dev Container to get Node.js 24, pnpm 12.6.0, and two isolated PostgreSQL services. Run these commands from the repository root inside the container:

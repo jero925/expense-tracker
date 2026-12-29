@@ -8,7 +8,7 @@ services:
       - /bin/sh
       - -ec
       - |
-        chown node:node /workspaces/expense-tracker/node_modules /workspaces/expense-tracker/apps/api/node_modules
+        chown node:node /workspaces/expense-tracker/node_modules /workspaces/expense-tracker/apps/api/node_modules /workspaces/expense-tracker/apps/web/node_modules
         exec sleep infinity
     environment:
       DATABASE_URL: postgresql://expense_dev:local-dev-only@postgres:5432/expense_dev
@@ -23,6 +23,11 @@ services:
       - type: volume
         source: api-node-modules
         target: /workspaces/expense-tracker/apps/api/node_modules
+        volume:
+          nocopy: true
+      - type: volume
+        source: web-node-modules
+        target: /workspaces/expense-tracker/apps/web/node_modules
         volume:
           nocopy: true
     depends_on:
@@ -63,3 +68,4 @@ volumes:
   postgres-data:
   workspace-node-modules:
   api-node-modules:
+  web-node-modules:

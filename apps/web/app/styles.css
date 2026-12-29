@@ -1,0 +1,259 @@
+
+*, *::before, *::after { box-sizing: border-box; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--lunar-canvas);
+  color: var(--lunar-text);
+  font: var(--lunar-text-md) / var(--lunar-leading-body) var(--lunar-font-family);
+}
+
+h1, h2 { margin: 0; line-height: var(--lunar-leading-heading); }
+h1 { font-size: var(--lunar-text-xl); }
+h2 { font-size: var(--lunar-text-lg); font-weight: var(--lunar-weight-title); }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--lunar-focus); outline-offset: 3px; }
+svg { flex: none; }
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  padding: var(--lunar-space-6);
+  background: var(--lunar-navigation);
+  border-inline-end: 1px solid var(--lunar-border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--lunar-space-3);
+  min-height: var(--lunar-target);
+  font-weight: var(--lunar-weight-title);
+}
+
+.brand__icon, .movement-list__icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  border-radius: var(--lunar-radius-control);
+}
+
+.brand__icon { background: var(--lunar-accent); color: var(--lunar-on-accent); }
+
+.navigation {
+  display: grid;
+  gap: var(--lunar-space-2);
+  margin-block-start: var(--lunar-space-8);
+}
+
+.navigation__link {
+  display: flex;
+  align-items: center;
+  gap: var(--lunar-space-2);
+  padding-inline: var(--lunar-space-3);
+  min-height: var(--lunar-target);
+  border-radius: var(--lunar-radius-control);
+  color: var(--lunar-text-muted);
+  transition: background var(--lunar-motion-quick) var(--lunar-ease-ui);
+}
+
+.navigation__link:hover, .navigation__link:focus-visible {
+  background: var(--lunar-selected);
+  color: var(--lunar-text);
+}
+
+.dashboard__main {
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: var(--lunar-space-8);
+}
+
+.dashboard__header, .dashboard__settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lunar-space-4);
+}
+
+.dashboard__header { margin-block-end: var(--lunar-space-6); }
+
+.period, .theme-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--lunar-space-2);
+  color: var(--lunar-text-muted);
+  font-size: var(--lunar-text-sm);
+}
+
+.period { margin-block-start: var(--lunar-space-2); }
+
+.theme-picker__select {
+  min-height: var(--lunar-target);
+  border: 1px solid var(--lunar-control-border);
+  border-radius: var(--lunar-radius-control);
+  padding-inline: var(--lunar-space-2);
+  background: var(--lunar-panel);
+  color: var(--lunar-text);
+  font: inherit;
+}
+
+.badge {
+  padding: var(--lunar-space-1) var(--lunar-space-3);
+  border-radius: var(--lunar-radius-pill);
+  background: var(--lunar-selected);
+  color: var(--lunar-text);
+  font-size: var(--lunar-text-sm);
+}
+
+.dashboard__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+  gap: var(--lunar-space-4);
+}
+
+.card {
+  min-width: 0;
+  padding: var(--lunar-space-6);
+  border: 1px solid var(--lunar-border);
+  border-radius: var(--lunar-radius-panel);
+  background: var(--lunar-panel);
+  box-shadow: var(--lunar-shadow-panel);
+}
+
+.card h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--lunar-space-2); }
+
+.card--featured {
+  border-color: transparent;
+  background: var(--lunar-accent);
+  color: var(--lunar-on-accent);
+}
+
+.card__unit {
+  color: var(--lunar-text-muted);
+  font-size: var(--lunar-text-sm);
+  font-weight: var(--lunar-weight-label);
+}
+
+.balance-list, .metrics, .category-list, .movement-list { margin: var(--lunar-space-4) 0 0; }
+.balance-list dd, .metrics dd { margin: 0; }
+.balance-list dd, .amount { font-variant-numeric: tabular-nums; font-weight: var(--lunar-weight-title); }
+
+.balance-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--lunar-space-3) var(--lunar-space-4);
+}
+
+.balance-list__item dt { font-size: var(--lunar-text-sm); font-weight: var(--lunar-weight-label); }
+.balance-list__item:first-child { grid-column: 1 / -1; }
+.balance-list__item:first-child dd {
+  font-size: var(--lunar-text-balance);
+  line-height: var(--lunar-leading-heading);
+}
+
+.metrics { display: grid; gap: var(--lunar-space-3); }
+
+.metrics__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--lunar-space-1) var(--lunar-space-3);
+}
+
+.metrics__item dt { display: flex; align-items: center; gap: var(--lunar-space-2); }
+.metrics__item:last-child {
+  border-top: 1px solid var(--lunar-border);
+  padding-block-start: var(--lunar-space-3);
+}
+
+.amount { white-space: nowrap; }
+.amount--income { color: var(--lunar-income); }
+.amount--expense { color: var(--lunar-expense); }
+
+.category-list, .movement-list { list-style: none; padding: 0; }
+.category-list { display: grid; gap: var(--lunar-space-3); }
+
+.category-list__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--lunar-space-1) var(--lunar-space-2);
+  align-items: baseline;
+  --category-color: var(--lunar-chart-lavender);
+}
+
+.category-list__item:nth-child(2) { --category-color: var(--lunar-chart-violet); }
+.category-list__item:nth-child(3) { --category-color: var(--lunar-chart-blue); }
+.category-list__item:nth-child(4) { --category-color: var(--lunar-chart-pink); }
+.category-list__item:nth-child(5) { --category-color: var(--lunar-chart-gray); }
+
+.category-list__track {
+  grid-column: 1 / -1;
+  height: var(--lunar-space-2);
+  background: var(--lunar-surface);
+  border-radius: var(--lunar-radius-pill);
+}
+
+.category-list__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--category-color);
+}
+
+.movement-list__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--lunar-space-2);
+  align-items: center;
+  padding-block: var(--lunar-space-2);
+}
+
+.movement-list__item + .movement-list__item { border-top: 1px solid var(--lunar-border); }
+.movement-list__icon { background: var(--lunar-surface); color: var(--lunar-text-muted); }
+.movement-list__entry, .movement-list__value { display: grid; }
+.movement-list__entry { overflow-wrap: anywhere; }
+.movement-list__value { text-align: end; }
+.movement-list__detail { color: var(--lunar-text-muted); font-size: var(--lunar-text-sm); }
+
+@media (max-width: 62rem) {
+  .dashboard { display: block; }
+  .sidebar {
+    position: fixed;
+    z-index: 1;
+    inset: auto 0 0;
+    padding: var(--lunar-space-2) var(--lunar-space-3);
+    padding-block-end: max(var(--lunar-space-2), env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--lunar-border);
+  }
+  .brand { display: none; }
+  .navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 auto; max-width: 32rem; }
+  .navigation__link {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--lunar-space-1);
+    padding-inline: 0;
+    font-size: var(--lunar-text-sm);
+  }
+  .dashboard__main {
+    padding: var(--lunar-space-4);
+    padding-block-end: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 42rem) {
+  .dashboard__grid { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: var(--lunar-space-4); }
+}

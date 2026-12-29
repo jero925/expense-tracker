@@ -6,7 +6,8 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "turbo run build"
+    "build": "turbo run build",
+    "start:dev": "pnpm --filter @expense-tracker/web dev"
   },
   "devDependencies": {
     "turbo": "2.11.17"
