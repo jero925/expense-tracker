@@ -1,26 +1,12 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import type { z } from 'zod';
 import { DatabaseService } from '../database';
-import { Prisma } from '../generated/prisma/client';
+import { latestRevisionInclude, writeIdempotently, type LedgerRecord } from './ledger-write';
 import type { transactionCreateSchema } from './inputs';
 import { formatMinorUnits, toMinorUnits } from './values';
 
-const transactionInclude = {
-  revisions: {
-    orderBy: { revisionNumber: 'desc' },
-    take: 1,
-    include: { postings: {
-      include: { accountCurrency: { include: { currency: true } }, allocations: { orderBy: { categoryId: 'asc' } } },
-    } },
-  },
-} satisfies Prisma.LedgerTransactionInclude;
-
-const originalInclude = {
-  revisions: { ...transactionInclude.revisions, where: { revisionNumber: 1 } },
-} satisfies Prisma.LedgerTransactionInclude;
-
-function serialize(transaction: Prisma.LedgerTransactionGetPayload<{ include: typeof transactionInclude }>) {
+function serialize(transaction: LedgerRecord) {
   const revision = transaction.revisions[0];
   const posting = revision.postings[0];
   const { accountId, currency } = posting.accountCurrency;
@@ -67,69 +53,51 @@ export class TransactionsService {
       input.kind, input.accountId.toString(), input.currency, amountMinor.toString(),
       input.businessDate, input.memo, input.paymentMethod, splits,
     ])).digest('hex');
-    const key = { userId_requestKey: { userId, requestKey } };
+    const transaction = await writeIdempotently(client, userId, requestKey, requestHash, async (database) => {
+      const account = await database.account.findUnique({ where: { id: input.accountId, userId }, select: { id: true } });
+      if (!account) throw new NotFoundException('Account not found');
 
-    const previous = await client.ledgerTransaction.findUnique({ where: key, include: originalInclude });
-    if (previous) return this.replay(previous, requestHash);
-
-    try {
-      const transaction = await client.$transaction(async (database) => {
-        const account = await database.account.findUnique({ where: { id: input.accountId, userId }, select: { id: true } });
-        if (!account) throw new NotFoundException('Account not found');
-
-        const categoryIds = allocations.map(({ categoryId }) => categoryId);
-        const categoryCount = await database.category.count({
-          where: { id: { in: categoryIds }, kind: input.kind, deletedAt: null },
-        });
-        if (categoryCount !== categoryIds.length) throw new BadRequestException('Invalid transaction categories');
-
-        const accountCurrency = { accountId: account.id, currencyCode: currency.code };
-        await database.accountCurrency.createMany({ data: accountCurrency, skipDuplicates: true });
-        const bucket = await database.accountCurrency.findUniqueOrThrow({
-          where: { accountId_currencyCode: accountCurrency }, select: { id: true },
-        });
-
-        return database.ledgerTransaction.create({
-          data: {
-            userId, requestKey, requestHash,
-            revisions: { create: {
-              revisionNumber: 1,
-              kind: input.kind,
-              businessDate: new Date(`${input.businessDate}T00:00:00.000Z`),
-              memo: input.memo,
-              paymentMethod: input.paymentMethod,
-              recordedById: userId,
-              postings: { create: {
-                accountCurrencyId: bucket.id,
-                amountMinor: input.kind === 'expense' ? -amountMinor : amountMinor,
-                allocations: { create: allocations },
-              } },
-            } },
-          },
-          include: transactionInclude,
-        });
+      const categoryIds = allocations.map(({ categoryId }) => categoryId);
+      const categoryCount = await database.category.count({
+        where: { id: { in: categoryIds }, kind: input.kind, deletedAt: null },
       });
-      return serialize(transaction);
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        const existing = await client.ledgerTransaction.findUnique({ where: key, include: originalInclude });
-        if (existing) return this.replay(existing, requestHash);
-      }
-      throw error;
-    }
+      if (categoryCount !== categoryIds.length) throw new BadRequestException('Invalid transaction categories');
+
+      const accountCurrency = { accountId: account.id, currencyCode: currency.code };
+      await database.accountCurrency.createMany({ data: accountCurrency, skipDuplicates: true });
+      const bucket = await database.accountCurrency.findUniqueOrThrow({
+        where: { accountId_currencyCode: accountCurrency }, select: { id: true },
+      });
+
+      return database.ledgerTransaction.create({
+        data: {
+          userId, requestKey, requestHash,
+          revisions: { create: {
+            revisionNumber: 1,
+            kind: input.kind,
+            businessDate: new Date(`${input.businessDate}T00:00:00.000Z`),
+            memo: input.memo,
+            paymentMethod: input.paymentMethod,
+            recordedById: userId,
+            postings: { create: {
+              accountCurrencyId: bucket.id,
+              amountMinor: input.kind === 'expense' ? -amountMinor : amountMinor,
+              allocations: { create: allocations },
+            } },
+          } },
+        },
+        include: latestRevisionInclude,
+      });
+    });
+    return serialize(transaction);
   }
 
   async get(userId: string, id: bigint) {
     const transaction = await this.database.requireClient().ledgerTransaction.findUnique({
       where: { id, userId, revisions: { some: { kind: { in: ['income', 'expense'] } } } },
-      include: transactionInclude,
+      include: latestRevisionInclude,
     });
     if (!transaction) throw new NotFoundException();
-    return serialize(transaction);
-  }
-
-  private replay(transaction: Prisma.LedgerTransactionGetPayload<{ include: typeof originalInclude }>, requestHash: string) {
-    if (transaction.requestHash !== requestHash) throw new ConflictException('Idempotency key already used');
     return serialize(transaction);
   }
 }

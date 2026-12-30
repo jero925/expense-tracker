@@ -10,6 +10,7 @@ import { ReadinessController } from './health/readiness.controller';
 import { AuthErrorsFilter } from './login/auth-errors.filter';
 import { LoginModule } from './login/login.module';
 import { SessionsModule } from './sessions/sessions.module';
+import { TransfersModule } from './transfers/transfers.module';
 import { UsersModule } from './users/users.module';
 import { TransactionsController } from './ledger/transactions.controller';
 import { TransactionsService } from './ledger/transactions.service';
@@ -24,7 +25,11 @@ export class AppModule {
     const users = UsersModule.register(database);
     const sessions = SessionsModule.register(database);
     return {
-      module: AppModule, imports: [database, sessions, LoginModule.register(users, sessions), CategoriesModule.register(database, sessions)],
+      module: AppModule,
+      imports: [
+        database, sessions, LoginModule.register(users, sessions),
+        CategoriesModule.register(database, sessions), TransfersModule.register(database, sessions),
+      ],
     };
   }
 }

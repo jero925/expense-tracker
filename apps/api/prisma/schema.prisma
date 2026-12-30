@@ -62,8 +62,18 @@ enum TransactionKind {
   opening_balance
   income
   expense
+  transfer
 
   @@map("transaction_kind")
+}
+
+enum PostingRole {
+  principal
+  transfer_out
+  transfer_in
+  fee
+
+  @@map("posting_role")
 }
 
 enum CategoryKind {
@@ -150,6 +160,7 @@ model Posting {
   accountCurrencyId BigInt               @map("account_currency_id")
   accountCurrency   AccountCurrency      @relation(fields: [accountCurrencyId], references: [id])
   amountMinor       BigInt               @map("amount_minor")
+  role              PostingRole          @default(principal)
   allocations       CategoryAllocation[]
 
   @@index([revisionId])

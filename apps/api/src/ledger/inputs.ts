@@ -4,13 +4,17 @@ import { businessDateSchema, currencySchema, decimalAmountSchema } from './value
 import { recordIdSchema } from '../record-id';
 
 const cleanText = z.string().trim().min(1).refine((text) => !text.includes('\0'));
-const transactionFields = {
-  accountId: recordIdSchema,
-  currency: currencySchema.default('ARS'),
-  amount: decimalAmountSchema,
+export const ledgerDetails = {
   businessDate: businessDateSchema,
   memo: cleanText.max(500).optional(),
   paymentMethod: cleanText.max(64).optional(),
+};
+
+const transactionFields = {
+  ...ledgerDetails,
+  accountId: recordIdSchema,
+  currency: currencySchema.default('ARS'),
+  amount: decimalAmountSchema,
 };
 
 const splitSchema = z.array(z.strictObject({ categoryId: recordIdSchema, amount: decimalAmountSchema }))

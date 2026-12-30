@@ -97,6 +97,12 @@ test('categorized transactions update private balances exactly and are safe to r
   assert.deepEqual(replay.body, first.body);
   assert.deepEqual(first.body.allocations, [{ categoryId: salary, amount: '100.11' }]);
   await post('income-1').send({ ...income, amount: '200.00' }).expect(409);
+  await http.post('/transfers').set('Authorization', owner).set('Idempotency-Key', 'income-1')
+    .send({
+      source: { accountId: account.id, currency: 'USD', amount: '1.00' },
+      destination: { accountId: account.id, currency: 'ARS', amount: '1000.00' },
+      businessDate: income.businessDate,
+    }).expect(409);
   await http.get(`/transactions/${first.body.id}`).set('Authorization', owner).expect(200, first.body);
   await http.get(`/transactions/${first.body.id}`).set('Authorization', visitor).expect(404);
 
