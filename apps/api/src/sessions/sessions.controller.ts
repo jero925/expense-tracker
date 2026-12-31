@@ -1,7 +1,10 @@
 import { Controller, Get, Header, Headers, HttpCode, Post } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { SessionsService } from './sessions.service';
 
 @Controller('auth')
+@ApiTags('Authentication')
+@ApiBearerAuth()
 export class SessionsController {
   constructor(private readonly sessions: SessionsService) {}
 

@@ -1,14 +1,19 @@
 import { BadRequestException, Body, Controller, Get, Header, Headers, Param, Post } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiJsonBody } from '../openapi/request-body';
 import { SessionsService } from '../sessions/sessions.service';
 import { recordIdSchema } from '../record-id';
 import { createAccountSchema } from './account-input';
 import { AccountsService } from './accounts.service';
 
 @Controller('accounts')
+@ApiTags('Accounts')
+@ApiBearerAuth()
 export class AccountsController {
   constructor(private readonly sessions: SessionsService, private readonly accounts: AccountsService) {}
 
   @Post()
+  @ApiJsonBody(createAccountSchema, { name: 'Cash', kind: 'cash', openingBalances: [{ currency: 'ARS', amount: '1000.00' }] })
   @Header('Cache-Control', 'no-store')
   async create(@Body() body: unknown, @Headers('authorization') authorization?: string) {
     const user = await this.sessions.requireUser(authorization);

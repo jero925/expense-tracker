@@ -2,7 +2,7 @@
 
 An installable web app (PWA) that starts as a personal expense tracker. The first goal is to log expenses quickly on a phone and see where the money went. Credit cards and upcoming bills come next, followed by shared household expenses that keep personal transactions private.
 
-**Status:** The project is in the planning stage. There is no runnable application yet.
+**Status:** The personal tracker is in development. Follow the [development guide](docs/development.md) to run the web app and API together.
 
 ## Roadmap
 

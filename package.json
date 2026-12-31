@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "start:dev": "pnpm --filter @expense-tracker/api start:dev",
+    "start:dev": "pnpm --parallel --filter @expense-tracker/api --filter @expense-tracker/web run dev",
     "migrate": "pnpm --filter @expense-tracker/api exec prisma migrate deploy",
     "migrate:status": "pnpm --filter @expense-tracker/api exec prisma migrate status",
     "migrate:new": "pnpm --filter @expense-tracker/api exec prisma migrate dev --create-only",

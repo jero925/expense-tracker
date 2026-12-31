@@ -1,14 +1,25 @@
-# Run the API and its tests
+# Develop the web app and API together
 
-Reopen the repository root in a Dev Container to get Node.js 24, pnpm 12.6.0, and two isolated PostgreSQL services. Run these commands from the repository root inside the container:
+Open the repository root on `main`. Its Dev Container runs Next.js and NestJS together. Next.js calls the API from the server via `API_BASE_URL=http://127.0.0.1:3001`. NestJS owns the persistent development database and uses a separate disposable database for integration tests.
+
+The Compose project is named `backend_devcontainer` so the root checkout reuses the existing `backend_devcontainer_postgres-data` volume. Close any VS Code windows attached to the old worktrees before opening the root container.
+
+Run **Dev Containers: Reopen in Container** in VS Code, or **Dev Containers: Rebuild Container** if it was already open. From the repository root inside the container, run:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm build
-pnpm --filter @expense-tracker/api start
+pnpm migrate:status
+pnpm migrate # Apply pending development migrations, if any.
+pnpm start:dev
 ```
 
-**Upgrading an existing Dev Container on Windows?** Run **Dev Containers: Rebuild Container** in VS Code, then run `pnpm install --frozen-lockfile --ignore-scripts` from the repository root inside the rebuilt container. The source files stay shared, but the container installs Linux dependencies into Docker volumes separate from your Windows `node_modules` directories. Keep your existing volumes, including the development database volume.
+Open the web app at `http://localhost:3000`. Inside the container, `curl --fail http://127.0.0.1:3001/ready` verifies API and database readiness. For an API-only run, use `pnpm --filter @expense-tracker/api start:dev`. To restart only the web app during troubleshooting, use `pnpm --filter @expense-tracker/web dev` with the API already running.
+
+Keep `pnpm start:dev` running as you edit. Next.js uses Webpack with polling inside the container so it sees changes saved on Windows. The API command generates the Prisma client, polls for TypeScript changes, and restarts the API after a successful compilation. If compilation fails, the last successful API build keeps running while the compiler reports the error. Restart after changing the Prisma schema to regenerate the client. Press Ctrl+C to stop both servers.
+
+Open Swagger UI at `http://localhost:3001/docs` while running `pnpm start:dev`. Use **Try it out** on `POST /auth/login`, then paste the returned `accessToken` into **Authorize** to test protected routes. Import `http://localhost:3001/openapi.json` into an API client for the same contract. These routes are served only with `NODE_ENV=development`, which the dev command sets.
+
+The container installs Linux dependencies into named volumes separate from your Windows `node_modules` directories.
 
 In another terminal, run `curl --fail http://localhost:3001/health`. Expect HTTP 200 and `{ "status": "ok" }`. This liveness check does not connect to PostgreSQL.
 
@@ -28,8 +39,19 @@ Neither database publishes a host port. The Dev Container workspace already sets
 ```sh
 export DATABASE_URL='postgresql://expense_dev:local-dev-only@postgres:5432/expense_dev'
 pnpm --filter @expense-tracker/api exec prisma generate
-pnpm --filter @expense-tracker/api exec prisma migrate deploy
+pnpm migrate
 ```
+
+Run these migration commands from the workspace root:
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm migrate:status` | Check the migration status for `DATABASE_URL`. |
+| `pnpm migrate` | Apply pending migration files to `DATABASE_URL`. |
+| `pnpm migrate:new --name add_feature` | Generate a migration on the local development database for review. The new migration remains pending until you run `pnpm migrate`. |
+| `pnpm migrate:test` | Apply migrations to the disposable database configured by `TEST_DATABASE_URL`. |
+
+After changing the Prisma schema and applying the migration, restart `pnpm start:dev` to regenerate the client.
 
 Prisma generates the client into `apps/api/src/generated/prisma` (ignored by Git). API build and test scripts generate it automatically; the explicit command above also works when you only need to refresh the client. Generating does not connect to PostgreSQL.
 
@@ -107,7 +129,55 @@ This Bash example reads the passphrase silently, transports it over stdin (not a
 
 Expect `200`, `200`, `204`, and `401` in that order.
 
+## Create and read personal accounts
+
+Send `Authorization: Bearer <accessToken>` with all account requests. `POST /accounts` creates an account and its opening entries in one database transaction. For example:
+
+```json
+{
+  "name": "Bank account",
+  "kind": "bank",
+  "openingDate": "2026-07-09",
+  "openingBalances": [
+    { "currency": "ARS", "amount": "12000.34" },
+    { "currency": "USD", "amount": "50.00" }
+  ]
+}
+```
+
+Only `name` is required. `kind` accepts `bank`, `cash`, `wallet`, or `other`. The opening date defaults to today in Buenos Aires and omitting `openingBalances` opens the account with ARS `"0.00"`. Use each currency once, with up to two decimal places for ARS and USD or eight for BTC. Opening entries affect the account balance and carry the ledger kind `opening_balance`.
+
+The create response (`201`) and `GET /accounts/:id` (`200`) return `id`, `name`, `kind`, and `balances`, with decimal strings for IDs and amounts. `GET /accounts` returns the same objects in an array for the signed-in user. Requests without a valid session receive `401`. An account outside the user's scope receives `404`.
+
+## Categorize and record transactions
+
+Use the bearer token for each request. `GET /categories` lists active categories in the shared catalog. Create a category with `POST /categories` and a body such as `{ "kind": "expense", "name": "Groceries", "icon": "shopping-basket" }`. Send `parentId` as a string to create a subcategory of the same kind. `PATCH /categories/:id` can update `name`, `icon`, or `parentId`. Send `"parentId": null` to move a category to the top level.
+
+`DELETE /categories/:id` archives a category and returns `204`. Move or archive any active subcategories first. `GET /categories/:id` can still resolve archived categories by ID for transaction history and includes their `deletedAt` timestamp. Archived categories cannot be edited or selected for new transactions.
+
+Send this body to `POST /transactions` with an `Idempotency-Key` header unique to the entry. Substitute IDs from your actual account and categories.
+
+```json
+{
+  "kind": "expense",
+  "accountId": "1",
+  "currency": "ARS",
+  "amount": "120.00",
+  "businessDate": "2026-12-28",
+  "allocations": [
+    { "categoryId": "2", "amount": "90.00" },
+    { "categoryId": "3", "amount": "30.00" }
+  ]
+}
+```
+
+For a single category, send `categoryId` in place of `allocations`. Income and expenses can both use splits. Every split must use a distinct active category of the matching kind, with positive amounts that add up to the total. The amount is a positive decimal string for both kinds. Currency defaults to ARS. `memo` and `paymentMethod` are optional. Using a new currency opens that currency's balance on the chosen account.
+
+The API returns `201` with the transaction ID and formatted allocations. To retry a submission, send the same key and data. The API returns the original transaction without adding another posting. Reusing the key with different data returns `409`. `GET /transactions/:id` returns the owner's transaction and responds with `404` for another user's transaction.
+
 ## Run the API tests
+
+Keep API tests next to the module they exercise under `apps/api/src`. Use `*.test.ts` for tests that run without PostgreSQL and `*.integration.ts` for tests that use the disposable PostgreSQL instance. Shared test configuration lives in `apps/api/test/support`.
 
 ```sh
 pnpm --filter @expense-tracker/api test
@@ -121,7 +191,7 @@ Use a dedicated, disposable `expense_test` instance, never the development datab
 
 ```sh
 export TEST_DATABASE_URL='postgresql://expense_test:local-test-only@postgres-test:5432/expense_test'
-pnpm --filter @expense-tracker/api migrate:test
+pnpm migrate:test
 pnpm --filter @expense-tracker/api test:integration
 ```
 

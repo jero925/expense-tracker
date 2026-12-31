@@ -1,10 +1,14 @@
 import { BadRequestException, Body, Controller, Delete, Get, Header, Headers, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiJsonBody } from '../openapi/request-body';
 import { SessionsService } from '../sessions/sessions.service';
 import { CategoriesService } from './categories.service';
 import { categoryCreateSchema, categoryUpdateSchema } from './category-input';
 import { recordIdSchema } from '../record-id';
 
 @Controller('categories')
+@ApiTags('Categories')
+@ApiBearerAuth()
 export class CategoriesController {
   constructor(private readonly sessions: SessionsService, private readonly categories: CategoriesService) {}
 
@@ -25,6 +29,7 @@ export class CategoriesController {
   }
 
   @Post()
+  @ApiJsonBody(categoryCreateSchema, { kind: 'expense', name: 'Groceries', icon: 'shopping-basket' })
   @Header('Cache-Control', 'no-store')
   async create(@Body() body: unknown, @Headers('authorization') authorization?: string) {
     await this.sessions.requireUser(authorization);
@@ -34,6 +39,7 @@ export class CategoriesController {
   }
 
   @Patch(':id')
+  @ApiJsonBody(categoryUpdateSchema, { name: 'Supermarket' })
   @Header('Cache-Control', 'no-store')
   async update(@Param('id') id: string, @Body() body: unknown, @Headers('authorization') authorization?: string) {
     await this.sessions.requireUser(authorization);

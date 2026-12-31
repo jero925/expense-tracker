@@ -13,7 +13,9 @@ function restartApi() {
   }
 
   restartPending = false;
-  api = spawn(process.execPath, ['dist/main.js'], { stdio: 'inherit' });
+  api = spawn(process.execPath, ['dist/main.js'], {
+    stdio: 'inherit', env: { ...process.env, NODE_ENV: 'development' },
+  });
   api.once('error', (error) => console.error(error.message));
   api.once('close', () => {
     api = undefined;

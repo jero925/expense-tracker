@@ -38,7 +38,7 @@ Balance-holding accounts in the shared space, converting the entire net worth to
 | Account and payment method | The account identifies where money comes from or where it goes. The method describes how the payment was made: for example, bank transfer, debit card, credit card, QR code, or cash. |
 | Transfer | Moves money between accounts or between currencies within the same account. Records both sides, including their currencies and amounts. Any fee is identified separately. The transferred amount is excluded from income and expense totals. |
 | Opening balance and adjustment | Let users start with their actual balance and correct discrepancies. Keep the reason and history. Reconciliation compares the recorded balance with a reference balance. |
-| Categories | A shared, editable catalog of income and expense categories with icons and subcategories. An expense can span several categories. The parts must add up to the expense total. |
+| Categories | A shared, editable catalog of income and expense categories with icons and subcategories. Income and expenses can span several categories. The parts must add up to the transaction total. |
 | Quick entry | A single-transaction form, favorites, and batch entry with visible per-row validation. ARS is the default. Users can correct entries before confirming. |
 
 **Proposed technical criteria.** Use exact arithmetic in TypeScript and PostgreSQL. Serialize amounts as decimal strings in contracts and define precision per currency. Save both sides of a transfer in the same database transaction. Distinguish financial transactions from corrections and preserve the original record in the audit history. For currency exchanges, store the actual amounts on both sides and record any fee in its own currency.
@@ -100,8 +100,10 @@ flowchart LR
 - **Monorepo.** Next.js, NestJS, and the CLI are applications in the same workspace. Share contracts and configuration when there are clear consumers. Clients do not access PostgreSQL directly.
 - **Proposed modules.** Identity and permissions; accounts and transactions; shared expenses and settlement; credit cards and statements; recurring bills and reminders; categories and rules; reporting and financial planning; files and imports.
 - **Responsibilities.** NestJS enforces financial and access rules and coordinates operations. Next.js presents the interface and validates input to improve the experience. The CLI uses the same contracts and preserves the same guarantees.
+- **Web validation.** Use Zod to validate form submissions and API response bodies before the web app uses them. Show actionable field errors in Rioplatense Spanish. Server-side validation remains authoritative for financial and access rules.
 - **Proposed patterns.** Use cases for actions such as making a transfer, recording a purchase, and settling a reimbursement. Repositories and database transactions where operations need consistency. Adapters for notification channels and PDF formats. Inject dependencies such as a clock to verify statement closings and due dates without relying on the current date. Add abstractions when they solve a concrete problem.
 - **Persistence and time.** Define reproducible migrations, consistency constraints, and keys to prevent duplicates when operations are retried. Store budget, closing, and due dates as business dates. Use the household timezone for schedules and UTC for audit timestamps. Buenos Aires is the proposed initial timezone.
+- **Deletion.** Use soft delete for all application records. Retain existing references and historical data, and exclude archived records from active views and selection.
 
 ### Repository language
 
@@ -119,6 +121,7 @@ flowchart LR
 ### Development and deployment
 
 - Use Dev Containers and Docker Compose to run the monorepo and PostgreSQL in a reproducible environment. Document the commands to start the project, migrate the database, and run tests.
+- Run the web app and the NestJS API together from the root checkout on `main` in one Dev Container.
 - Run Proxmox on the mini PC and deploy the containers with Portainer. Nginx serves the web app and the API. LAN and Tailscale restrict access. Configure HTTPS for mobile use and PWA notifications. Keep credentials and secrets in environment configuration.
 - There is one mini PC and no NAS or Proxmox Backup Server yet. Start by scheduling backups of PostgreSQL and receipts to a local destination separate from the app volumes, and verify a restore. A local backup does not protect against loss of the machine. Choosing an external or remote destination and defining retention and recovery objectives remain open.
 
