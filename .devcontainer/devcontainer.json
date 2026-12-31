@@ -4,6 +4,6 @@
   "service": "workspace",
   "workspaceFolder": "/workspaces/expense-tracker",
   "remoteUser": "node",
-  "forwardPorts": [3001],
+  "forwardPorts": [3000, 3001],
   "shutdownAction": "stopCompose"
 }

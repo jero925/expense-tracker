@@ -6,7 +6,12 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "turbo run build"
+    "build": "turbo run build",
+    "start:dev": "pnpm --parallel --filter @expense-tracker/api --filter @expense-tracker/web run dev",
+    "migrate": "pnpm --filter @expense-tracker/api exec prisma migrate deploy",
+    "migrate:status": "pnpm --filter @expense-tracker/api exec prisma migrate status",
+    "migrate:new": "pnpm --filter @expense-tracker/api exec prisma migrate dev --create-only",
+    "migrate:test": "pnpm --filter @expense-tracker/api migrate:test"
   },
   "devDependencies": {
     "turbo": "2.11.17"

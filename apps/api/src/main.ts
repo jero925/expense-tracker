@@ -6,6 +6,10 @@ async function bootstrap() {
   const { NestFactory } = await import('@nestjs/core');
   const { AppModule } = await import('./app.module.js');
   const app = await NestFactory.create(AppModule.register(config), { abortOnError: false });
+  if (process.env.NODE_ENV === 'development') {
+    const { setupSwagger } = await import('./openapi/swagger.js');
+    setupSwagger(app);
+  }
   app.enableShutdownHooks();
   await app.listen(config.port, '0.0.0.0');
 }

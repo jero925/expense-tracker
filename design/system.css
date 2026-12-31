@@ -1,0 +1,54 @@
+/* Lunar – Lavanda: app semantic tokens. No component selectors. */
+:root {
+  color-scheme: light dark;
+  --lunar-canvas: light-dark(#F6F4FB, #12111A);
+  --lunar-navigation: light-dark(#F0EDF8, #171620);
+  --lunar-panel: light-dark(#FFFCFF, #1D1B28);
+  --lunar-surface: light-dark(#EBE6F5, #2E2B3B);
+  --lunar-accent: light-dark(#5F429E, #C8B5FF);
+  --lunar-text: light-dark(#201935, #F4F1FC);
+  --lunar-text-muted: light-dark(#605874, #A5A0B8);
+  --lunar-on-accent: light-dark(#FFFCFF, #201935);
+  --lunar-border: light-dark(#D8CFE6, #343143);
+  --lunar-selected: light-dark(#E9DFFB, #302944);
+  --lunar-income: light-dark(#226742, #97DEB1);
+  --lunar-expense: light-dark(#9C345F, #EF9DB9);
+  --lunar-focus: light-dark(#6641A3, #C8B5FF);
+  --lunar-control-border: light-dark(#76688D, #827A9A);
+  --lunar-chart-lavender: light-dark(#5F429E, #C8B5FF);
+  --lunar-chart-violet: light-dark(#7858AF, #967BDE);
+  --lunar-chart-blue: light-dark(#405A9A, #5C73B5);
+  --lunar-chart-pink: light-dark(#A34978, #DE98BE);
+  --lunar-chart-gray: light-dark(#67627E, #655F83);
+  --lunar-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --lunar-text-sm: .8125rem;
+  --lunar-text-md: 1rem;
+  --lunar-text-lg: 1.125rem;
+  --lunar-text-xl: 1.75rem;
+  --lunar-text-balance: 2.25rem;
+  --lunar-leading-body: 1.5;
+  --lunar-leading-heading: 1.15;
+  --lunar-weight-label: 600;
+  --lunar-weight-title: 750;
+  --lunar-space-1: 4px;
+  --lunar-space-2: 8px;
+  --lunar-space-3: 12px;
+  --lunar-space-4: 16px;
+  --lunar-space-6: 24px;
+  --lunar-space-8: 32px;
+  --lunar-target: 44px;
+  --lunar-radius-control: 10px;
+  --lunar-radius-panel: 18px;
+  --lunar-radius-pill: 999px;
+  --lunar-shadow-panel: none;
+  --lunar-motion-quick: 140ms;
+  --lunar-ease-ui: ease-out;
+}
+
+[data-theme="system"] { color-scheme: light dark; }
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --lunar-motion-quick: 0ms; }
+}

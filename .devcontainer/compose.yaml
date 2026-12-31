@@ -1,3 +1,6 @@
+# Keep the existing Compose project and PostgreSQL volume when the checkout moves.
+name: backend_devcontainer
+
 services:
   workspace:
     build:
@@ -8,9 +11,11 @@ services:
       - /bin/sh
       - -ec
       - |
-        chown node:node /workspaces/expense-tracker/node_modules /workspaces/expense-tracker/apps/api/node_modules
+        chown node:node /workspaces/expense-tracker/node_modules /workspaces/expense-tracker/apps/api/node_modules /workspaces/expense-tracker/apps/web/node_modules
         exec sleep infinity
     environment:
+      API_BASE_URL: http://127.0.0.1:3001
+      WATCHPACK_POLLING: "500"
       DATABASE_URL: postgresql://expense_dev:local-dev-only@postgres:5432/expense_dev
       TEST_DATABASE_URL: postgresql://expense_test:local-test-only@postgres-test:5432/expense_test
     volumes:
@@ -23,6 +28,11 @@ services:
       - type: volume
         source: api-node-modules
         target: /workspaces/expense-tracker/apps/api/node_modules
+        volume:
+          nocopy: true
+      - type: volume
+        source: web-node-modules
+        target: /workspaces/expense-tracker/apps/web/node_modules
         volume:
           nocopy: true
     depends_on:
@@ -63,3 +73,4 @@ volumes:
   postgres-data:
   workspace-node-modules:
   api-node-modules:
+  web-node-modules:

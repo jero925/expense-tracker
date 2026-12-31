@@ -10,17 +10,21 @@ datasource db {
 }
 
 model Currency {
-  code               String @id @db.Text
-  minorUnitPrecision Int    @map("minor_unit_precision") @db.SmallInt
+  code               String            @id @db.Text
+  minorUnitPrecision Int               @map("minor_unit_precision") @db.SmallInt
+  accounts           AccountCurrency[]
 
   @@map("currency")
 }
 
 model User {
-  id              String           @id @default(uuid(7)) @db.Uuid
-  email           String           @unique @db.Text
+  id              String                @id @default(uuid(7)) @db.Uuid
+  email           String                @unique @db.Text
   localCredential LocalCredential?
   authSessions    AuthSession[]
+  accounts        Account[]
+  transactions    LedgerTransaction[]
+  revisions       TransactionRevision[]
 
   @@map("user")
 }
@@ -43,4 +47,135 @@ model AuthSession {
 
   @@index([userId])
   @@map("auth_session")
+}
+
+enum AccountKind {
+  bank
+  cash
+  wallet
+  other
+
+  @@map("account_kind")
+}
+
+enum TransactionKind {
+  opening_balance
+  income
+  expense
+  transfer
+
+  @@map("transaction_kind")
+}
+
+enum PostingRole {
+  principal
+  transfer_out
+  transfer_in
+  fee
+
+  @@map("posting_role")
+}
+
+enum CategoryKind {
+  income
+  expense
+
+  @@map("category_kind")
+}
+
+model Category {
+  id          BigInt               @id @default(autoincrement())
+  kind        CategoryKind
+  name        String               @db.Text
+  icon        String               @db.Text
+  deletedAt   DateTime?            @map("deleted_at") @db.Timestamptz(3)
+  parentId    BigInt?              @map("parent_id")
+  parent      Category?            @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children    Category[]           @relation("CategoryHierarchy")
+  allocations CategoryAllocation[]
+
+  @@index([parentId])
+  @@map("category")
+}
+
+model Account {
+  id         BigInt            @id @default(autoincrement())
+  userId     String            @map("user_id") @db.Uuid
+  user       User              @relation(fields: [userId], references: [id])
+  name       String            @db.Text
+  kind       AccountKind?
+  currencies AccountCurrency[]
+
+  @@index([userId, id])
+  @@map("account")
+}
+
+model AccountCurrency {
+  id           BigInt    @id @default(autoincrement())
+  accountId    BigInt    @map("account_id")
+  account      Account   @relation(fields: [accountId], references: [id])
+  currencyCode String    @map("currency_code") @db.Text
+  currency     Currency  @relation(fields: [currencyCode], references: [code])
+  postings     Posting[]
+
+  @@unique([accountId, currencyCode])
+  @@map("account_currency")
+}
+
+model LedgerTransaction {
+  id          BigInt                @id @default(autoincrement())
+  userId      String                @map("user_id") @db.Uuid
+  user        User                  @relation(fields: [userId], references: [id])
+  revisions   TransactionRevision[]
+  requestKey  String?               @map("request_key") @db.Text
+  requestHash String?               @map("request_hash") @db.Text
+
+  @@index([userId])
+  @@unique([userId, requestKey])
+  @@map("ledger_transaction")
+}
+
+model TransactionRevision {
+  id             BigInt            @id @default(autoincrement())
+  transactionId  BigInt            @map("transaction_id")
+  transaction    LedgerTransaction @relation(fields: [transactionId], references: [id])
+  revisionNumber Int               @map("revision_number")
+  kind           TransactionKind
+  businessDate   DateTime          @map("business_date") @db.Date
+  memo           String?           @db.Text
+  paymentMethod  String?           @map("payment_method") @db.Text
+  recordedById   String            @map("recorded_by_user_id") @db.Uuid
+  recordedBy     User              @relation(fields: [recordedById], references: [id])
+  recordedAt     DateTime          @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  postings       Posting[]
+
+  @@unique([transactionId, revisionNumber])
+  @@map("transaction_revision")
+}
+
+model Posting {
+  id                BigInt               @id @default(autoincrement())
+  revisionId        BigInt               @map("revision_id")
+  revision          TransactionRevision  @relation(fields: [revisionId], references: [id])
+  accountCurrencyId BigInt               @map("account_currency_id")
+  accountCurrency   AccountCurrency      @relation(fields: [accountCurrencyId], references: [id])
+  amountMinor       BigInt               @map("amount_minor")
+  role              PostingRole          @default(principal)
+  allocations       CategoryAllocation[]
+
+  @@index([revisionId])
+  @@index([accountCurrencyId])
+  @@map("posting")
+}
+
+model CategoryAllocation {
+  postingId   BigInt   @map("posting_id")
+  posting     Posting  @relation(fields: [postingId], references: [id])
+  categoryId  BigInt   @map("category_id")
+  category    Category @relation(fields: [categoryId], references: [id])
+  amountMinor BigInt   @map("amount_minor")
+
+  @@id([postingId, categoryId])
+  @@index([categoryId])
+  @@map("category_allocation")
 }
