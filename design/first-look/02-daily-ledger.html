@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuaderno diario · Entre Casa</title>
+<style>
+*{box-sizing:border-box} :root{font:100%/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--page)}
+body{margin:0}h1,h2,p,dl,dd{margin:0}h1,h2{line-height:1.13}[hidden]{display:none!important}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.icon{width:1.2rem;height:1.2rem;flex:none;vertical-align:middle}
+.frame{width:min(72rem,100% - 3rem);margin-inline:auto}.topbar{background:var(--surface);border-bottom:1px solid var(--line)}.topbar__inner{min-height:4.4rem;padding-block:.65rem;display:flex;align-items:center;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:.65rem;font-weight:780;letter-spacing:-.035em}.brand__mark{display:grid;place-items:center;width:2.15rem;height:2.15rem;border-radius:.62rem;background:var(--accent);color:var(--on-accent)}.sample,.footnote{font-size:.8rem;color:var(--muted)}.sample{font-weight:650}.workspace{padding-block:1.65rem 2.5rem}
+.scope{display:flex;width:fit-content;flex-wrap:wrap;gap:.25rem;padding:.2rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}.scope__button{min-height:2.75rem;display:flex;align-items:center;gap:.45rem;border:0;border-radius:calc(var(--radius) - .2rem);background:transparent;color:var(--muted);padding:.4rem .85rem;font-size:.88rem;font-weight:690}.scope__button[aria-pressed=true]{background:var(--tint);color:var(--on-tint)}.scope__button:hover{box-shadow:inset 0 0 0 1px var(--control)}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-block:1.6rem 1.35rem}.heading h1{font-size:clamp(2.1rem,6vw,3.6rem);letter-spacing:-.055em}.heading__subtitle{color:var(--muted);margin-top:.45rem}.eyebrow{font-size:.73rem;text-transform:uppercase;letter-spacing:.13em;font-weight:760;color:var(--muted)}.eyebrow + h1,.eyebrow + h2{margin-top:.4rem}.button{min-height:2.75rem;padding:.52rem .9rem;display:inline-flex;justify-content:center;align-items:center;gap:.45rem;border:1px solid transparent;border-radius:var(--radius);background:var(--accent);color:var(--on-accent);font-size:.9rem;font-weight:730}.button:hover{box-shadow:inset 0 0 0 2px currentColor}.button--secondary{background:var(--surface);border-color:var(--control);color:var(--ink)}.button--icon{min-width:2.75rem;padding:.5rem}
+.view{display:grid;align-items:start;gap:1rem}.panel,.balance{min-width:0;border-radius:var(--radius);padding:1.25rem;border:1px solid var(--line);background:var(--surface)}.panel h2,.balance h2{font-size:1.2rem;letter-spacing:-.025em}.panel__note{color:var(--muted);font-size:.86rem;margin-top:.35rem}.panel__top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.55rem 1rem;margin-bottom:.7rem}.balance{position:relative;isolation:isolate;background:var(--hero);color:var(--hero-ink);border-color:var(--hero-line)}.balance .eyebrow,.balance__note,.balance__label{color:var(--hero-muted)}.balance__lead{display:block;margin-block:.7rem .4rem;font-size:clamp(2.25rem,6vw,3.7rem);letter-spacing:-.065em;line-height:1.06;font-weight:760;overflow-wrap:anywhere}.balance__note{font-size:.88rem}.balance__other{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.15rem;padding-top:.9rem;border-top:1px solid var(--hero-line)}.balance__label{font-size:.77rem;font-weight:660}.balance__value{font-weight:730;overflow-wrap:anywhere}.balance__art{position:absolute;inset:.7rem .7rem auto auto;width:min(31%,9.75rem);z-index:-1;pointer-events:none;color:var(--art)}.money,.entry__amount{font-variant-numeric:tabular-nums lining-nums}
+.rows{padding:0;margin:0;list-style:none}.entry{display:grid;grid-template-columns:2.3rem minmax(0,1fr) auto;align-items:center;gap:.65rem;padding:.65rem 0;min-height:3.6rem;border-top:1px solid var(--line)}.entry:first-child{border-top:0}.entry__tag{display:grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:.55rem;background:var(--tint);color:var(--on-tint);font-size:.73rem;font-weight:760}.entry__title{display:block;font-weight:690;line-height:1.24;overflow-wrap:anywhere}.entry__meta{display:block;color:var(--muted);font-size:.78rem;margin-top:.2rem;overflow-wrap:anywhere}.entry__amount{text-align:right;white-space:nowrap;font-size:.87rem;font-weight:730}.entry__amount--positive{color:var(--positive)}
+.summary{display:grid;gap:.7rem;margin-top:.95rem}.summary__row{display:flex;align-items:baseline;justify-content:space-between;gap:.25rem .85rem;flex-wrap:wrap}.summary__row dt{color:var(--muted);font-size:.88rem}.summary__value{font-weight:740;overflow-wrap:anywhere}.summary__row--total{border-top:1px solid var(--line);padding-top:.7rem}.split{height:.6rem;display:flex;overflow:hidden;border-radius:1rem;margin-top:.9rem}.split__first{width:75%;background:var(--segment)}.split__second{width:25%;background:var(--segment-alt)}.filter{color:var(--ink);background:var(--surface);border:1px solid var(--control);border-radius:.45rem;min-height:2.75rem;padding:.4rem .55rem;font-size:.85rem}.feedback{color:var(--positive);font-size:.87rem;font-weight:680;margin-top:.8rem}.feedback:empty{margin-top:0}.footnote{margin-top:1.15rem}
+.dialog{width:min(29rem,100% - 2rem);max-height:calc(100% - 2rem);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--control);border-radius:var(--radius);padding:1.2rem}.dialog::backdrop{background:rgb(10 14 20 / .68)}.dialog__head{display:flex;justify-content:space-between;align-items:start;gap:.65rem}.dialog h2{font-size:1.4rem;letter-spacing:-.03em}.dialog__fields{display:grid;gap:.85rem;margin-block:1rem}.field{display:grid;gap:.3rem;font-weight:670}.field input{min-height:2.75rem;width:100%;padding:.5rem .65rem;background:var(--page);color:var(--ink);border:1px solid var(--control);border-radius:.5rem}.dialog__error{margin-bottom:.65rem;color:var(--error);font-size:.85rem}.dialog__error:empty{margin:0}.dialog__actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap}
+@media(max-width:36rem){.frame{width:calc(100% - 1.5rem)}.workspace{padding-top:1rem}.heading{margin-block:1.18rem 1rem}.heading .button{width:100%}.panel,.balance{padding:1rem}}
+@media(max-width:23rem){.entry{grid-template-columns:minmax(0,1fr) auto;gap:.45rem}.entry__tag{display:none}.scope__button{padding-inline:.62rem}}
+
+:root{color-scheme:dark;--page:#191c19;--surface:#232722;--ink:#f5f1e5;--muted:#c0c3b4;--line:#464e43;--control:#879480;--accent:#e9cb82;--on-accent:#282111;--focus:#f5c85f;--tint:#3b4235;--on-tint:#f2dda4;--positive:#aee1af;--error:#ffb7ad;--radius:.55rem;--hero:#2d332a;--hero-line:#697361;--hero-ink:#f5f1e5;--hero-muted:#d6d9c8;--art:#4a5546;--segment:#e9cb82;--segment-alt:#879480}
+.heading h1,.balance__lead{font-family:Georgia,"Times New Roman",serif;font-weight:normal;letter-spacing:-.045em}.view{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}.activity{grid-row:span 2}.panel--summary{grid-column:2}.entry{min-height:4.05rem}.entry__tag{border-radius:.24rem}.balance__lead{font-size:clamp(2.1rem,4.5vw,3rem)}.balance__other{display:block}.balance__other>div{display:flex;align-items:baseline;justify-content:space-between;gap:.35rem}.balance__other>div+div{margin-top:.4rem}
+@media(max-width:49rem){.view{grid-template-columns:1fr}.panel--summary{grid-column:auto}.activity{grid-row:auto}}
+</style>
+</head>
+<body data-initial-scope="personal">
+<header class="topbar"><div class="frame topbar__inner"><span class="brand"><span class="brand__mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v12H4zm0 0 8-5 8 5M8 12h8m-8 4h5"/></svg></span>Entre Casa</span><span class="sample">Mayo 2026 · Datos de ejemplo</span></div></header>
+<main class="frame workspace">
+<div class="scope" role="group" aria-label="Espacio"><button type="button" class="scope__button" data-scope="personal" data-heading="Cuaderno diario" data-subtitle="Solo vos podés ver tus cuentas y saldos." aria-controls="view-personal" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8V6H5a2 2 0 0 0 0 4h15v9H5a2 2 0 0 1-2-2V8m17 5h-5v3h5"/></svg> Personal</button><button type="button" class="scope__button" data-scope="shared" data-heading="Cuaderno del hogar" data-subtitle="Gastos y reembolsos con Martín, sin mostrar cuentas personales." aria-controls="view-shared" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7v9H3zm6 9v-6h6v6"/></svg> Hogar</button></div>
+<header class="heading"><div><p class="eyebrow">Panel de gastos</p><h1 id="page-title">Cuaderno diario</h1><p class="heading__subtitle" id="page-subtitle">Solo vos podés ver tus cuentas y saldos.</p></div><button type="button" class="button" id="open-expense"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Cargar gasto</button></header>
+<div class="view" id="view-personal">
+<section class="panel activity" aria-labelledby="activity-personal"><div class="panel__top"><h2 id="activity-personal">Movimientos recientes</h2><select id="movement-filter" class="filter" aria-label="Filtrar movimientos por tipo"><option value="all">Todos</option><option value="debit">Gastos</option><option value="credit">Ingresos</option></select></div><ul class="rows" id="list-personal"><li class="entry"><span class="entry__tag" aria-hidden="true">AL</span><span><span class="entry__title">Verdulería del barrio</span><span class="entry__meta">29 may · Alimentos · Efectivo</span></span><span class="entry__amount">−$ 16.500</span></li><li class="entry"><span class="entry__tag" aria-hidden="true">TR</span><span><span class="entry__title">Combustible</span><span class="entry__meta">27 may · Transporte · Cuenta bancaria</span></span><span class="entry__amount">−$ 28.400</span></li><li class="entry" data-credit><span class="entry__tag" aria-hidden="true">IN</span><span><span class="entry__title">Trabajo freelance</span><span class="entry__meta">25 may · Ingreso · Cuenta bancaria</span></span><span class="entry__amount entry__amount--positive">+$ 68.000</span></li></ul></section>
+<section class="balance" aria-labelledby="personal-balance"><h2 id="personal-balance">Saldos personales</h2><strong class="balance__lead money">$ 584.300</strong><p class="balance__note">ARS · entre tus cuentas</p><dl class="balance__other"><div><dt class="balance__label">Dólares</dt><dd class="balance__value money">US$ 685</dd></div><div><dt class="balance__label">Bitcoin</dt><dd class="balance__value money">0,00420000 BTC</dd></div></dl></section>
+<section class="panel panel--summary"><h2>Tus cuentas en ARS</h2><dl class="summary"><div class="summary__row"><dt>Cuenta bancaria</dt><dd class="summary__value money">$ 320.400</dd></div><div class="summary__row"><dt>Billetera virtual</dt><dd class="summary__value money">$ 205.500</dd></div><div class="summary__row"><dt>Efectivo</dt><dd class="summary__value money">$ 58.400</dd></div></dl></section>
+</div>
+<div class="view" id="view-shared" hidden>
+<section class="panel activity" aria-labelledby="activity-shared"><div class="panel__top"><h2 id="activity-shared">Actividad del hogar</h2><span class="eyebrow">Mayo</span></div><ul class="rows" id="list-shared"><li class="entry" data-credit><span class="entry__tag" aria-hidden="true">RE</span><span><span class="entry__title">Reembolso parcial</span><span class="entry__meta">29 may · Martín te devolvió parte del gasto</span></span><span class="entry__amount entry__amount--positive">$ 10.000</span></li><li class="entry"><span class="entry__tag" aria-hidden="true">SU</span><span><span class="entry__title">Compra del mes</span><span class="entry__meta">27 may · Pagaste vos · A Martín le tocan $ 25.000</span></span><span class="entry__amount">$ 100.000</span></li></ul></section>
+<section class="balance" aria-labelledby="shared-balance"><p class="eyebrow">Saldo a liquidar · ARS</p><h2 id="shared-balance">Martín te debe</h2><strong class="balance__lead money">$ 15.000</strong><p class="balance__note">Después del reembolso de $ 10.000</p><dl class="balance__other"><div><dt class="balance__label">Sin deuda en otras monedas</dt><dd class="balance__value money">US$ 0 · 0 BTC</dd></div></dl></section>
+<section class="panel panel--summary"><h2>Cómo se repartió mayo</h2><p class="panel__note">Gastos del hogar en ARS</p><div class="split" aria-hidden="true"><span class="split__first"></span><span class="split__second"></span></div><dl class="summary"><div class="summary__row"><dt>Tu parte · 75 %</dt><dd class="summary__value money">$ 75.000</dd></div><div class="summary__row"><dt>Parte de Martín · 25 %</dt><dd class="summary__value money">$ 25.000</dd></div><div class="summary__row summary__row--total"><dt>Total compartido</dt><dd class="summary__value money">$ 100.000</dd></div></dl></section>
+</div>
+<p class="feedback" role="status" id="feedback"></p>
+<p class="footnote">Prototipo interactivo · Los saldos y repartos son fijos; las cargas de prueba no se guardan.</p>
+</main>
+<dialog class="dialog" id="expense-dialog" aria-labelledby="expense-title" aria-describedby="expense-scope">
+<form id="expense-form" novalidate>
+<div class="dialog__head"><div><h2 id="expense-title">Cargar gasto de prueba</h2><p class="panel__note" id="expense-scope"></p></div><button type="button" class="button button--secondary button--icon" aria-label="Cerrar" data-close><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+<div class="dialog__fields"><label class="field">Concepto<input id="concept" name="concept" maxlength="70" required aria-describedby="form-error"></label><label class="field">Importe (ARS)<input id="amount" name="amount" inputmode="decimal" maxlength="12" required aria-describedby="form-error"></label></div>
+<p class="dialog__error" id="form-error" role="alert"></p>
+<div class="dialog__actions"><button class="button button--secondary" type="button" data-close>Cancelar</button><button class="button" type="submit">Agregar a la vista</button></div>
+</form>
+</dialog>
+<script>
+const buttons = [...document.querySelectorAll('[data-scope]')];
+const heading = document.querySelector('#page-title');
+const subtitle = document.querySelector('#page-subtitle');
+const dialog = document.querySelector('#expense-dialog');
+const form = document.querySelector('#expense-form');
+const concept = document.querySelector('#concept');
+const amount = document.querySelector('#amount');
+const error = document.querySelector('#form-error');
+const opener = document.querySelector('#open-expense');
+const feedback = document.querySelector('#feedback');
+const filter = document.querySelector('#movement-filter');
+let scope = document.body.dataset.initialScope;
+function switchScope(button) {
+  scope = button.dataset.scope;
+  for (const choice of buttons) {
+    const active = choice === button;
+    choice.setAttribute('aria-pressed', String(active));
+    document.querySelector('#view-' + choice.dataset.scope).hidden = !active;
+  }
+  heading.textContent = button.dataset.heading;
+  subtitle.textContent = button.dataset.subtitle;
+  feedback.textContent = '';
+}
+for (const button of buttons) button.addEventListener('click', () => switchScope(button));
+opener.addEventListener('click', () => {
+  form.reset();
+  error.textContent = '';
+  concept.removeAttribute('aria-invalid');
+  amount.removeAttribute('aria-invalid');
+  document.querySelector('#expense-scope').textContent = scope === 'shared' ? 'Hogar · pagaste vos' : 'Personal · cuenta bancaria';
+  dialog.showModal();
+  concept.focus();
+});
+dialog.addEventListener('close', () => opener.focus());
+document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
+function applyFilter() {
+  if (!filter) return;
+  for (const item of document.querySelectorAll('#list-personal li')) {
+    item.hidden = filter.value !== 'all' && item.hasAttribute('data-credit') !== (filter.value === 'credit');
+  }
+}
+filter?.addEventListener('change', applyFilter);
+function span(className, text) {
+  const node = document.createElement('span');
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const title = concept.value.trim();
+  const value = amount.value.trim();
+  concept.removeAttribute('aria-invalid');
+  amount.removeAttribute('aria-invalid');
+  let invalid;
+  if (!title) {
+    invalid = concept;
+    error.textContent = 'Escribí el concepto del gasto.';
+  } else if (!/^[0-9]{1,9}(?:[.,][0-9]{1,2})?$/.test(value) || Number(value.replace(',', '.')) <= 0) {
+    invalid = amount;
+    error.textContent = 'Ingresá un importe mayor a cero, sin separador de miles y con hasta dos decimales.';
+  }
+  if (invalid) {
+    invalid.setAttribute('aria-invalid', 'true');
+    invalid.focus();
+    return;
+  }
+  const display = new Intl.NumberFormat('es-AR', {maximumFractionDigits:2}).format(Number(value.replace(',', '.')));
+  const item = document.createElement('li');
+  item.className = 'entry';
+  const tag = span('entry__tag', 'DE');
+  tag.setAttribute('aria-hidden', 'true');
+  const main = span('entry__main');
+  main.append(span('entry__title', title), span('entry__meta', 'Gasto de prueba · No modifica los saldos de ejemplo'));
+  item.append(tag, main, span('entry__amount', (scope === 'personal' ? '−' : '') + '$ ' + display));
+  document.querySelector('#list-' + scope).prepend(item);
+  if (scope === 'personal' && filter) filter.value = 'all';
+  applyFilter();
+  dialog.close();
+  feedback.textContent = 'Gasto de prueba agregado. Desaparece al recargar.';
+});
+</script>
+</body>
+</html>

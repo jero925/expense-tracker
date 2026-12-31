@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es-AR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Cuaderno + Mesa compartida · Entre Casa</title>
+<style>:root{--bg:light-dark(#f6f2eb,#191f1c);--panel:light-dark(#fffcf6,#222b25);--ink:light-dark(#252a24,#eff2e7);--muted:light-dark(#545d50,#b8c7b8);--accent:light-dark(#2d5b49,#a6d7bc);--on:light-dark(#fff,#162e24);--tint:light-dark(#e3eee6,#314c3d);--hero:light-dark(#e9eee2,#293c32);--rule:light-dark(#c8cfc1,#566759);--focus:light-dark(#386f56,#b8ead1);--secondary:light-dark(#a6b49e,#7b9d83);--warn:light-dark(#844333,#f4b19e)}
+*{box-sizing:border-box}
+:root{color-scheme:light dark;font:100%/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0}a{color:inherit}h1,h2,p,ul,dl,dd{margin:0}h1,h2{line-height:1.14}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}[hidden]{display:none!important}.number{font-variant-numeric:tabular-nums lining-nums;overflow-wrap:anywhere}.wrap{width:min(72rem,100% - 3rem);margin-inline:auto}.icon{inline-size:1.15rem;block-size:1.15rem;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.topbar{background:var(--panel);border-block-end:1px solid var(--rule)}.topbar__inner{min-height:4.5rem;display:flex;align-items:center;justify-content:space-between;gap:.65rem 1rem;padding-block:.65rem}.brand{display:flex;align-items:center;gap:.55rem;font-weight:760;letter-spacing:-.03em;white-space:nowrap}.brand__stamp{display:grid;place-items:center;width:2.2rem;height:2.2rem;background:var(--accent);color:var(--on);border-radius:.55rem;font:750 .74rem/1 ui-monospace,monospace}.topbar__controls{display:flex;align-items:center;gap:.8rem}.scope{display:flex;gap:.2rem;background:var(--tint);padding:.2rem;border-radius:.62rem}.scope__choice{display:flex;align-items:center;justify-content:center;gap:.35rem;min-height:2.75rem;padding:.4rem .75rem;border:1px solid transparent;border-radius:.46rem;background:transparent;color:var(--ink);font-size:.87rem;font-weight:670}.scope__choice[aria-pressed=true]{background:var(--panel);border-color:var(--muted)}.scope__choice:hover,.button:hover{box-shadow:inset 0 0 0 1px currentColor}.theme{display:flex;align-items:center;gap:.35rem;color:var(--muted);font-size:.78rem}.theme select{min-height:2.75rem;max-width:8rem;padding:.4rem;background:var(--panel);color:var(--ink);border:1px solid var(--muted);border-radius:.5rem}
+.workspace{padding-block:1.6rem 2rem}.intro{margin-bottom:1.05rem}.intro__top{color:var(--muted);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem 1rem;margin-bottom:.45rem}.eyebrow{font-size:.75rem;font-weight:770;text-transform:uppercase;letter-spacing:.11em}.intro h1{font-size:clamp(1.9rem,5.5vw,3.35rem);letter-spacing:-.055em}.intro__subtitle{margin-top:.35rem;color:var(--muted);font-size:.9rem}.layout{display:grid;gap:.9rem;align-items:stretch}.panel{min-width:0;padding:1.05rem 1.2rem;border:1px solid var(--rule);border-radius:var(--radius,1rem);background:var(--panel)}.panel h2{font-size:1.08rem;letter-spacing:-.025em}.panel__note{color:var(--muted);font-size:.82rem;margin-top:.35rem}.panel__head{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem .8rem;flex-wrap:wrap}.panel__head .eyebrow{color:var(--muted)}
+.hero{grid-area:balance;position:relative;isolation:isolate;background:var(--hero)}.hero__value{font-size:clamp(2.35rem,6vw,4rem);line-height:1.05;font-weight:780;letter-spacing:-.06em;display:block;margin:.45rem 0 .2rem}.hero__detail{font-size:.85rem;color:var(--muted)}.hero__balances{display:grid;grid-template-columns:1fr 1fr;gap:.4rem 1rem;border-top:1px solid var(--rule);margin-top:.9rem;padding-top:.75rem}.hero__balances dt{font-size:.76rem;color:var(--muted)}.hero__balances dd{font-weight:700}.hero__motif{position:absolute;inset:.7rem .7rem auto auto;width:min(32%,9rem);z-index:-1;color:var(--secondary);opacity:.52;pointer-events:none}
+.quick{grid-area:actions}.quick__list{display:grid;gap:.45rem;margin-top:.7rem}.button{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;border:1px solid var(--rule);border-radius:.55rem;background:var(--panel);padding:.45rem .72rem;color:var(--ink);text-decoration:none;font-size:.85rem;font-weight:700;text-align:center}.button--primary{background:var(--accent);color:var(--on);border-color:var(--accent)}.quick .button{justify-content:flex-start}.quick .button span{flex:1;text-align:left}
+.flow{grid-area:insight}.compare{list-style:none;padding:0;margin:.75rem 0 0;display:grid;gap:.55rem}.compare__row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:.25rem .6rem}.compare__row span:first-child{font-size:.84rem;color:var(--muted)}.compare__bar{grid-column:1/-1;height:.45rem;border-radius:1rem;background:var(--tint);overflow:hidden}.compare__fill{display:block;height:100%;background:var(--accent);width:var(--pct)}.compare__fill--secondary{background:var(--secondary)}
+.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.7rem}.breakdown__person{min-width:0;border-radius:.6rem;background:var(--tint);padding:.65rem}.breakdown__person strong{display:block;font-size:.94rem;overflow-wrap:anywhere}.breakdown__person dt{font-size:.74rem;color:var(--muted);margin-top:.4rem}.breakdown__person dd{font-size:.86rem;font-weight:700}.share{display:flex;height:.55rem;margin-top:.75rem;border-radius:1rem;overflow:hidden;background:var(--secondary)}.share span{width:75%;background:var(--accent)}
+.ledger{grid-area:activity}.ledger__list{list-style:none;padding:0;margin-top:.5rem}.ledger__row{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.65rem;padding:.63rem 0;border-top:1px solid var(--rule)}.ledger__row:first-child{border-top:0}.ledger__label{font-weight:690;overflow-wrap:anywhere;line-height:1.18;display:block}.ledger__meta{font-size:.76rem;color:var(--muted);display:block;margin-top:.22rem}.ledger__amount{font-weight:735;font-size:.87rem;text-align:right}.ledger__amount--incoming{color:var(--accent)}.notice{color:var(--accent);font-size:.87rem;font-weight:670;margin:.65rem 0}.notice:empty{display:none}.foot{font-size:.77rem;color:var(--muted);margin-top:.9rem}
+.dialog{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:.8rem;width:min(27rem,100% - 1.5rem);max-height:calc(100% - 1.5rem);padding:1.1rem}.dialog::backdrop{background:#0c151bc2}.dialog h2{font-size:1.25rem}.dialog__form{display:grid;gap:.7rem;margin-top:.7rem}.field{display:grid;gap:.22rem;font-size:.86rem;font-weight:680}.field input{min-height:2.75rem;width:100%;border:1px solid var(--muted);border-radius:.5rem;background:var(--bg);color:var(--ink);padding:.4rem .6rem}.dialog__buttons{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.45rem}.dialog__error{font-size:.84rem;color:var(--warn)}.dialog__error:empty{display:none}
+@media(max-width:42rem){.wrap{width:calc(100% - 1.5rem)}.topbar__inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem}.topbar__controls{display:contents}.scope{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.scope__choice{padding-inline:.45rem}.workspace{padding-top:1rem}.intro{margin-bottom:.8rem}.panel{padding:.9rem}.layout{grid-template-columns:1fr!important;grid-template-areas:"balance" "actions" "insight" "activity"!important}}
+@media(max-width:22rem){.brand__stamp{width:1.7rem;height:1.7rem}.theme{gap:.2rem}.theme select{max-width:6rem;padding-inline:.25rem}.ledger__row{column-gap:.35rem}}
+:root{--radius:.82rem}.layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"balance actions" "activity insight"}[data-scope=casa] .layout{grid-template-areas:"balance insight" "activity actions"}.intro h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.043em}.hero__value{font-family:Georgia,"Times New Roman",serif;font-weight:500}.ledger{border-radius:.82rem}.quick__list{grid-template-columns:1fr 1fr}.quick__list .button--primary{grid-column:1/-1}.intro__top .eyebrow:first-child::before{content:"✳ ";color:var(--accent)}.quick .button:not(.button--primary){background:var(--tint)}@media(max-width:42rem){.quick__list{grid-template-columns:1fr}}</style></head>
+<body data-direction="paper" data-scope="personal">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="icon-enter" viewBox="0 0 24 24"><path d="m6 6 12 12M9 18h9V9"/></symbol><symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol></svg>
+<header class="topbar"><div class="wrap topbar__inner"><span class="brand"><span class="brand__stamp" aria-hidden="true">EC</span>Entre Casa</span><div class="topbar__controls"><div class="theme"><label for="theme">Tema</label><select id="theme"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></div><div class="scope" role="group" aria-label="Espacio"><button type="button" class="scope__choice" data-scope-choice="personal" aria-pressed="true">Personal</button><button type="button" class="scope__choice" data-scope-choice="casa" aria-pressed="false">Casa</button></div></div></div></header>
+<main class="wrap workspace">
+<div class="intro"><div class="intro__top"><span class="eyebrow">01 / CUADERNO DE BOLSILLO</span><span class="eyebrow">Mayo 2026 · Demo</span></div><h1 id="workspace-title"></h1><p class="intro__subtitle" id="workspace-subtitle"></p></div>
+<div class="layout">
+<section class="panel hero" aria-labelledby="balance-title"><svg class="hero__motif" viewBox="0 0 115 105" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 89C27 33 33 27 78 15M11 93C37 65 52 52 93 34M31 94c27-12 40-19 65-37"/></svg><h2 id="balance-title"></h2><strong class="hero__value number" id="balance-value"></strong><p class="hero__detail" id="balance-note"></p><dl class="hero__balances" id="other-balances"></dl></section>
+<section class="panel quick" aria-labelledby="quick-title"><div><h2 id="quick-title">Accesos rápidos</h2><p class="panel__note">Para el espacio que estás viendo.</p></div><div class="quick__list" id="actions"></div></section>
+<section class="panel flow" aria-labelledby="insight-title"><h2 id="insight-title" tabindex="-1"></h2><div id="insight-content"></div></section>
+<section class="panel ledger" aria-labelledby="ledger-title"><div class="panel__head"><h2 id="ledger-title" tabindex="-1"></h2><span class="eyebrow">Mayo</span></div><ul class="ledger__list" id="ledger-rows"></ul></section>
+</div>
+<p class="notice" role="status" id="feedback"></p><p class="foot">Prototipo visual · Los movimientos de prueba no se guardan ni cambian los totales.</p>
+<noscript><p class="foot">Activá JavaScript para ver los datos y probar los accesos rápidos.</p></noscript>
+</main>
+<dialog class="dialog" id="demo-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-note"><h2 id="dialog-title"></h2><p id="dialog-note" class="panel__note"></p><form id="demo-form" class="dialog__form" novalidate><label class="field">Concepto<input id="concept" maxlength="60" required aria-describedby="form-error"></label><label class="field">Importe en ARS<input id="amount" inputmode="decimal" maxlength="11" required aria-describedby="form-error"></label><p class="dialog__error" role="alert" id="form-error"></p><div class="dialog__buttons"><button type="button" class="button" id="cancel">Cancelar</button><button type="submit" class="button button--primary">Agregar a la demo</button></div></form></dialog>
+<script>
+'use strict';
+const q = selector => document.querySelector(selector);
+const setting = q('#theme');
+const root = document.documentElement;
+const themeKey = 'entre-casa-direction-' + document.body.dataset.direction;
+const initialTheme = document.body.dataset.direction === 'night' ? 'dark' : 'system';
+try { setting.value = localStorage.getItem(themeKey) || initialTheme; } catch { setting.value = initialTheme; }
+if (!setting.value) setting.value = initialTheme;
+function applyTheme() {
+  if (setting.value === 'system') delete root.dataset.theme;
+  else root.dataset.theme = setting.value;
+}
+applyTheme();
+setting.addEventListener('change', () => {
+  applyTheme();
+  try { localStorage.setItem(themeKey, setting.value); } catch { /* Theme still applies within the preview. */ }
+});
+const symbol = name => '<svg class="icon" aria-hidden="true"><use href="#icon-' + name + '"></use></svg>';
+const format = new Intl.NumberFormat('es-AR', {useGrouping:'always',maximumFractionDigits:2});
+const pesos = amount => '$ ' + format.format(amount);
+const variants = {
+  personal:{title:'Tu resumen personal',subtitle:'Cuentas y movimientos que solo ves vos.',lead:'Saldo disponible en pesos',value:584300,note:'Saldo actual de tus cuentas',actions:[['expense','Cargar gasto','plus'],['income','Registrar ingreso','enter'],['activity','Ver movimientos','arrow']],rows:[['Verdulería del barrio','29 may · Alimentos','−$ 16.500',false],['Combustible','27 may · Transporte','−$ 28.400',false],['Trabajo freelance','25 may · Ingreso','+$ 68.000',true]]},
+  casa:{title:'La mesa de Casa',subtitle:'Lo que comparten, sin mostrar cuentas ni saldos personales.',lead:'Martín te debe',value:15000,note:'Después de un reembolso de $ 10.000',actions:[['expense','Cargar gasto','plus'],['refund','Registrar reembolso','enter'],['insight','Ver reparto','arrow']],rows:[['Reembolso parcial','29 may · Martín te devolvió','$ 10.000',true],['Compra del mes','27 may · Pagaste vos: $ 100.000','$ 100.000',false]]},
+};
+const entries={personal:[],casa:[]};
+let scope=document.body.dataset.scope;
+let action,trigger;
+const dialog=q('#demo-dialog'), form=q('#demo-form'), concept=q('#concept'), amount=q('#amount'), error=q('#form-error');
+function addRow([title,meta,value,incoming]) {
+  const item=document.createElement('li');
+  item.className='ledger__row';
+  const group=document.createElement('span');
+  const name=document.createElement('span');
+  name.className='ledger__label';name.textContent=title;
+  const detail=document.createElement('span');
+  detail.className='ledger__meta';detail.textContent=meta;
+  const display=document.createElement('span');
+  display.className='ledger__amount number'+(incoming?' ledger__amount--incoming':'');display.textContent=value;
+  group.append(name,detail);item.append(group,display);q('#ledger-rows').append(item);
+}
+function render() {
+  document.body.dataset.scope = scope;
+  const v=variants[scope], shared=scope==='casa';
+  for(const button of document.querySelectorAll('[data-scope-choice]')) button.setAttribute('aria-pressed',String(button.dataset.scopeChoice===scope));
+  q('#workspace-title').textContent=v.title;q('#workspace-subtitle').textContent=v.subtitle;
+  q('#balance-title').textContent=v.lead;q('#balance-value').textContent=pesos(v.value);q('#balance-note').textContent=v.note;
+  q('#other-balances').innerHTML=shared?'<div><dt>Deuda en dólares</dt><dd class="number">US$ 0</dd></div><div><dt>Deuda en bitcoin</dt><dd class="number">0 BTC</dd></div>':'<div><dt>Dólares</dt><dd class="number">US$ 685</dd></div><div><dt>Bitcoin</dt><dd class="number">0,0042 BTC</dd></div>';
+  q('#insight-title').textContent=shared?'Pagó vs. le corresponde':'Ingresos y gastos del mes';
+  q('#insight-content').innerHTML=shared?'<p class="panel__note">$ 100.000 en gastos compartidos · reparto 75/25</p><div class="share" aria-hidden="true"><span></span></div><div class="breakdown"><div class="breakdown__person"><strong>Vos · 75 %</strong><dl><dt>Pagaste</dt><dd class="number">$ 100.000</dd><dt>Tu parte</dt><dd class="number">$ 75.000</dd></dl></div><div class="breakdown__person"><strong>Martín · 25 %</strong><dl><dt>Pagó gastos</dt><dd class="number">$ 0</dd><dt>Su parte</dt><dd class="number">$ 25.000</dd></dl></div></div>':'<p class="panel__note">Mayo de 2026 · ARS · sin transferencias propias</p><ul class="compare"><li class="compare__row"><span>Ingresos</span><strong class="number">$ 68.000</strong><div class="compare__bar" aria-hidden="true"><span class="compare__fill" style="--pct:100%"></span></div></li><li class="compare__row"><span>Gastos</span><strong class="number">$ 44.900</strong><div class="compare__bar" aria-hidden="true"><span class="compare__fill compare__fill--secondary" style="--pct:66%"></span></div></li><li class="compare__row"><span>Diferencia</span><strong class="number">+$ 23.100</strong></li></ul>';
+  q('#actions').innerHTML=v.actions.map(([id,label,icon],i) => '<button type="button" class="button'+(i===0?' button--primary':'')+'" data-act="'+id+'">'+symbol(icon)+'<span>'+label+'</span></button>').join('');
+  q('#ledger-title').textContent=shared?'Actividad de Casa':'Movimientos recientes';
+  q('#ledger-rows').replaceChildren();[...entries[scope],...v.rows].forEach(addRow);
+  q('#feedback').textContent='';
+}
+for (const button of document.querySelectorAll('[data-scope-choice]')) button.addEventListener('click',()=>{scope=button.dataset.scopeChoice;render();});
+q('#actions').addEventListener('click',event=>{
+  const button=event.target.closest('[data-act]');if(!button)return;
+  action=button.dataset.act;
+  if(action==='activity'||action==='insight'){
+    const section=q(action==='activity'?'#ledger-title':'#insight-title');section.focus({preventScroll:true});section.scrollIntoView({block:'nearest'});return;
+  }
+  trigger=button;form.reset();error.textContent='';concept.removeAttribute('aria-invalid');amount.removeAttribute('aria-invalid');
+  q('#dialog-title').textContent=button.querySelector('span').textContent;
+  q('#dialog-note').textContent=(scope==='casa'?'Casa':'Personal')+' · Solo aparece en esta vista de prueba.';
+  dialog.showModal();concept.focus();
+});
+q('#cancel').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('close',()=>trigger?.focus());
+form.addEventListener('submit',event=>{
+  event.preventDefault();concept.removeAttribute('aria-invalid');amount.removeAttribute('aria-invalid');
+  const title=concept.value.trim();const raw=amount.value.trim();const n=Number(raw.replace(',','.'));
+  const target=!title?concept:(!/^[0-9]{1,8}(?:[,.][0-9]{1,2})?$/.test(raw)||n<=0)?amount:null;
+  if(target){error.textContent=target===concept?'Escribí un concepto.':'Ingresá un importe mayor a cero, sin separador de miles.';target.setAttribute('aria-invalid','true');target.focus();return;}
+  const value=(scope==='personal'?(action==='expense'?'−':'+'):'')+pesos(n);
+  const entry=[title,'Demo · No modifica los totales de ejemplo',value,action!=='expense'];
+  entries[scope].unshift(entry);const list=q('#ledger-rows');addRow(entry);list.prepend(list.lastElementChild);
+  dialog.close();q('#feedback').textContent='Agregado en '+(scope==='casa'?'Casa':'Personal')+'. No se guarda al recargar.';
+});
+render();
+</script></body></html>

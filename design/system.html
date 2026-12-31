@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Lunar – Lavanda · Sistema de diseño</title>
+<style data-token-source>
+/* Lunar – Lavanda: app semantic tokens. No component selectors. */
+:root {
+  color-scheme: light dark;
+  --lunar-canvas: light-dark(#F6F4FB, #12111A);
+  --lunar-navigation: light-dark(#F0EDF8, #171620);
+  --lunar-panel: light-dark(#FFFCFF, #1D1B28);
+  --lunar-surface: light-dark(#EBE6F5, #2E2B3B);
+  --lunar-accent: light-dark(#5F429E, #C8B5FF);
+  --lunar-text: light-dark(#201935, #F4F1FC);
+  --lunar-text-muted: light-dark(#605874, #A5A0B8);
+  --lunar-on-accent: light-dark(#FFFCFF, #201935);
+  --lunar-border: light-dark(#D8CFE6, #343143);
+  --lunar-selected: light-dark(#E9DFFB, #302944);
+  --lunar-income: light-dark(#226742, #97DEB1);
+  --lunar-expense: light-dark(#9C345F, #EF9DB9);
+  --lunar-focus: light-dark(#6641A3, #C8B5FF);
+  --lunar-control-border: light-dark(#76688D, #827A9A);
+  --lunar-chart-lavender: light-dark(#5F429E, #C8B5FF);
+  --lunar-chart-violet: light-dark(#7858AF, #967BDE);
+  --lunar-chart-blue: light-dark(#405A9A, #5C73B5);
+  --lunar-chart-pink: light-dark(#A34978, #DE98BE);
+  --lunar-chart-gray: light-dark(#67627E, #655F83);
+  --lunar-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --lunar-text-sm: .8125rem;
+  --lunar-text-md: 1rem;
+  --lunar-text-lg: 1.125rem;
+  --lunar-text-xl: 1.75rem;
+  --lunar-text-balance: 2.25rem;
+  --lunar-leading-body: 1.5;
+  --lunar-leading-heading: 1.15;
+  --lunar-weight-label: 600;
+  --lunar-weight-title: 750;
+  --lunar-space-1: 4px;
+  --lunar-space-2: 8px;
+  --lunar-space-3: 12px;
+  --lunar-space-4: 16px;
+  --lunar-space-6: 24px;
+  --lunar-space-8: 32px;
+  --lunar-target: 44px;
+  --lunar-radius-control: 10px;
+  --lunar-radius-panel: 18px;
+  --lunar-radius-pill: 999px;
+  --lunar-shadow-panel: none;
+  --lunar-motion-quick: 140ms;
+  --lunar-ease-ui: ease-out;
+}
+
+[data-theme="system"] { color-scheme: light dark; }
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --lunar-motion-quick: 0ms; }
+}
+</style>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body,h1,h2,h3,p,ul{margin:0}body{background:var(--lunar-canvas);color:var(--lunar-text);font:var(--lunar-text-md)/var(--lunar-leading-body) var(--lunar-font-family)}h1,h2,h3{line-height:var(--lunar-leading-heading)}button,input,select{font:inherit}button:enabled,select{cursor:pointer}a{color:inherit}:focus-visible{outline:2px solid var(--lunar-focus);outline-offset:3px}::selection{background:var(--lunar-accent);color:var(--lunar-on-accent)}
+.board{width:min(90rem,100% - 3rem);margin-inline:auto;padding-block:var(--lunar-space-6) var(--lunar-space-8)}.board__header{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:var(--lunar-space-4);padding-bottom:var(--lunar-space-6)}.board__header h1{font-size:var(--lunar-text-xl);font-weight:var(--lunar-weight-title)}.board__subtitle{color:var(--lunar-text-muted);margin-top:var(--lunar-space-2)}.board__views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--lunar-space-4)}.board__views--single{grid-template-columns:minmax(0,1fr);width:min(50rem,100%);margin-inline:auto}.board__mode{display:flex;align-items:center;flex-wrap:wrap;gap:var(--lunar-space-2)}.board__mode select{width:auto}
+.theme-preview{min-width:0;padding:var(--lunar-space-4);background:var(--lunar-canvas);color:var(--lunar-text);border:1px solid var(--lunar-border);border-radius:var(--lunar-radius-panel)}.theme-preview__heading{display:flex;align-items:baseline;justify-content:space-between;gap:var(--lunar-space-2);flex-wrap:wrap;margin-bottom:var(--lunar-space-3)}.theme-preview__heading h2{font-size:var(--lunar-text-lg)}.theme-preview__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--lunar-space-3)}.theme-preview__wide{grid-column:1/-1}.muted{color:var(--lunar-text-muted);font-size:var(--lunar-text-sm)}.amount{font-variant-numeric:tabular-nums lining-nums;overflow-wrap:anywhere}
+.nav-example{display:flex;flex-wrap:wrap;gap:var(--lunar-space-2);background:var(--lunar-navigation);padding:var(--lunar-space-2);border:1px solid var(--lunar-border);border-radius:var(--lunar-radius-control)}.nav-link{display:inline-flex;align-items:center;min-height:var(--lunar-target);padding:var(--lunar-space-1) var(--lunar-space-3);border-radius:var(--lunar-radius-control);font-size:var(--lunar-text-sm);text-decoration:none}.nav-link[aria-current]{background:var(--lunar-selected);font-weight:var(--lunar-weight-label)}.nav-link:hover{background:var(--lunar-surface)}
+.card{min-width:0;background:var(--lunar-panel);border:1px solid var(--lunar-border);border-radius:var(--lunar-radius-panel);padding:var(--lunar-space-3);box-shadow:var(--lunar-shadow-panel)}.card h3{font-size:var(--lunar-text-lg);margin-bottom:var(--lunar-space-2)}.card--featured{background:var(--lunar-accent);border-color:var(--lunar-accent);color:var(--lunar-on-accent);padding:var(--lunar-space-4)}.card--featured :focus-visible{outline-color:var(--lunar-on-accent)}.card__total{display:block;font-size:var(--lunar-text-balance);line-height:var(--lunar-leading-heading);margin-block:var(--lunar-space-1);font-weight:var(--lunar-weight-title)}.card__sample{font-size:var(--lunar-text-sm)}
+.button-set{display:flex;flex-wrap:wrap;gap:var(--lunar-space-2)}.button{display:inline-flex;align-items:center;justify-content:center;min-height:var(--lunar-target);padding:var(--lunar-space-1) var(--lunar-space-3);border:1px solid var(--lunar-control-border);border-radius:var(--lunar-radius-control);background:var(--lunar-surface);color:var(--lunar-text);font-size:var(--lunar-text-sm);font-weight:var(--lunar-weight-label);transition:background-color var(--lunar-motion-quick) var(--lunar-ease-ui)}.button--primary{background:var(--lunar-accent);color:var(--lunar-on-accent);border-color:var(--lunar-accent)}.button:hover:enabled{box-shadow:inset 0 0 0 1px currentColor}.button:disabled{opacity:.62;cursor:not-allowed}.card__feedback{margin-top:var(--lunar-space-2);color:var(--lunar-income);font-size:var(--lunar-text-sm)}.card__feedback:empty{margin-top:0}
+.field-example{display:grid;gap:var(--lunar-space-2)}.form-field{display:grid;gap:var(--lunar-space-1);font-size:var(--lunar-text-sm);font-weight:var(--lunar-weight-label)}.form-field input,select{min-width:0;min-height:var(--lunar-target);width:100%;border:1px solid var(--lunar-control-border);border-radius:var(--lunar-radius-control);background:var(--lunar-panel);color:var(--lunar-text);padding:var(--lunar-space-1) var(--lunar-space-2);caret-color:var(--lunar-focus)}.form-field input[aria-invalid="true"]{border-color:var(--lunar-expense)}.form-field__error{font-size:var(--lunar-text-sm);color:var(--lunar-expense)}
+.movement-table{width:100%;border-collapse:collapse;margin-top:var(--lunar-space-2);font-size:var(--lunar-text-sm);text-align:left}.movement-table caption{text-align:left;color:var(--lunar-text-muted);padding-bottom:var(--lunar-space-1)}.movement-table td,.movement-table th{padding:var(--lunar-space-2) var(--lunar-space-1);vertical-align:baseline;overflow-wrap:anywhere}.movement-table tbody td{border-top:1px solid var(--lunar-border)}.movement-table td:last-child,.movement-table th:last-child{text-align:right}.status{font-weight:var(--lunar-weight-label)}.status--income{color:var(--lunar-income)}.status--expense{color:var(--lunar-expense)}.recurring{list-style:none;padding:0;margin:var(--lunar-space-2) 0 0}.recurring__row{display:flex;justify-content:space-between;gap:var(--lunar-space-2);flex-wrap:wrap;padding-block:var(--lunar-space-2);border-top:1px solid var(--lunar-border);font-size:var(--lunar-text-sm)}
+.swatches{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(95px,100%),1fr));gap:var(--lunar-space-2)}.swatch{display:grid;grid-template-rows:auto 1fr;gap:var(--lunar-space-1);min-width:0;font-size:var(--lunar-text-sm);background:var(--lunar-surface);border-radius:var(--lunar-radius-control);padding:var(--lunar-space-1)}.swatch__color{height:var(--lunar-space-6);background:var(--swatch);border-radius:var(--lunar-radius-control);border:1px solid var(--lunar-border)}.swatch__name{overflow-wrap:anywhere;padding-inline:var(--lunar-space-1)}.board__footer{color:var(--lunar-text-muted);font-size:var(--lunar-text-sm);margin-top:var(--lunar-space-4)}
+@media(max-width:63rem){.board__views{grid-template-columns:minmax(0,1fr)}.board{width:calc(100% - 2rem)}}
+@media(max-width:30rem){.board{width:calc(100% - 1.25rem);padding-top:var(--lunar-space-4)}.theme-preview{padding:var(--lunar-space-2)}.theme-preview__grid{grid-template-columns:minmax(0,1fr)}.card__total{font-size:var(--lunar-text-xl)}}
+</style></head>
+<body data-theme="dark"><main class="board"><header class="board__header"><div><h1>Lunar – Lavanda</h1><p class="board__subtitle">Sistema de diseño · Dashboard personal</p></div><div class="board__mode"><label for="board-mode">Vista</label><select id="board-mode"><option value="compare">Comparar claro y oscuro</option><option value="system">Según el sistema</option><option value="light">Solo claro</option><option value="dark">Solo oscuro</option></select></div></header>
+<div class="board__views" id="theme-views"><section class="theme-preview" data-preview="light" data-theme="light" aria-labelledby="light-title"><header class="theme-preview__heading"><h2 id="light-title">Modo claro</h2><span class="muted">Variante Lunar – Lavanda</span></header>
+<div class="theme-preview__grid">
+<nav class="nav-example theme-preview__wide" aria-label="Ejemplo de navegación · Modo claro"><a href="#light-balance" class="nav-link" aria-current="location">Resumen</a><a href="#light-movements" class="nav-link">Movimientos</a><a href="#light-recurring" class="nav-link">Recurrentes</a></nav>
+<section class="card card--featured theme-preview__wide" aria-labelledby="light-balance"><h3 id="light-balance">Saldo total</h3><strong class="amount card__total">$1.285.100</strong><p class="card__sample">ARS · Gastaste $1.044.900 en mayo</p></section>
+<section class="card" aria-labelledby="light-buttons"><h3 id="light-buttons">Botones</h3><div class="button-set"><button type="button" class="button button--primary" data-example> Cargar gasto</button><button type="button" class="button" data-example>Ver detalle</button><button type="button" class="button" disabled>Deshabilitado</button></div><p class="card__feedback" role="status"></p></section>
+<section class="card" aria-labelledby="light-fields"><h3 id="light-fields">Campos</h3><div class="field-example"><label class="form-field">Concepto<input type="text" value="Verdulería"></label><label class="form-field">Importe (ARS)<input aria-invalid="true" aria-describedby="light-error" type="text" inputmode="decimal" value="0"></label><p class="form-field__error" id="light-error">Ingresá un importe mayor a cero.</p></div></section>
+<section class="card" aria-labelledby="light-movements"><h3 id="light-movements">Movimientos</h3><table class="movement-table"><caption>Importes en ARS</caption><thead><tr><th scope="col">Concepto</th><th scope="col">Importe</th></tr></thead><tbody><tr><td>Ingreso · sueldo</td><td class="amount status status--income">+$185.000</td></tr><tr><td>Gasto · almuerzo</td><td class="amount status status--expense">−$12.900</td></tr></tbody></table></section>
+<section class="card" aria-labelledby="light-recurring"><h3 id="light-recurring">Recurrentes</h3><p class="muted">Pendiente en junio · Ejemplo</p><ul class="recurring"><li class="recurring__row"><span>Suscripciones · Netflix</span><strong class="amount">$12.900</strong></li><li class="recurring__row"><span>Servicios · Internet</span><strong class="amount">$25.000</strong></li></ul></section>
+<section class="card theme-preview__wide" aria-labelledby="light-colors"><h3 id="light-colors">Paleta y gráficos</h3><ul class="swatches"><li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-canvas)"></span><span class="swatch__name">Fondo</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-navigation)"></span><span class="swatch__name">Menú</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-panel)"></span><span class="swatch__name">Tarjeta</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-surface)"></span><span class="swatch__name">Superficie</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-accent)"></span><span class="swatch__name">Acento</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-text)"></span><span class="swatch__name">Texto</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-text-muted)"></span><span class="swatch__name">Texto secundario</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-on-accent)"></span><span class="swatch__name">Sobre acento</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-border)"></span><span class="swatch__name">Borde</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-selected)"></span><span class="swatch__name">Seleccionado</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-income)"></span><span class="swatch__name">Ingreso / éxito</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-expense)"></span><span class="swatch__name">Gasto / error</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-focus)"></span><span class="swatch__name">Foco</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-control-border)"></span><span class="swatch__name">Borde de control</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-chart-lavender)"></span><span class="swatch__name">Lavanda</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-chart-violet)"></span><span class="swatch__name">Violeta</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-chart-blue)"></span><span class="swatch__name">Azul mineral</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-chart-pink)"></span><span class="swatch__name">Rosa</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-chart-gray)"></span><span class="swatch__name">Gris violeta</span></li></ul></section>
+</div></section><section class="theme-preview" data-preview="dark" data-theme="dark" aria-labelledby="dark-title"><header class="theme-preview__heading"><h2 id="dark-title">Modo oscuro</h2><span class="muted">Paleta del dashboard</span></header>
+<div class="theme-preview__grid">
+<nav class="nav-example theme-preview__wide" aria-label="Ejemplo de navegación · Modo oscuro"><a href="#dark-balance" class="nav-link" aria-current="location">Resumen</a><a href="#dark-movements" class="nav-link">Movimientos</a><a href="#dark-recurring" class="nav-link">Recurrentes</a></nav>
+<section class="card card--featured theme-preview__wide" aria-labelledby="dark-balance"><h3 id="dark-balance">Saldo total</h3><strong class="amount card__total">$1.285.100</strong><p class="card__sample">ARS · Gastaste $1.044.900 en mayo</p></section>
+<section class="card" aria-labelledby="dark-buttons"><h3 id="dark-buttons">Botones</h3><div class="button-set"><button type="button" class="button button--primary" data-example> Cargar gasto</button><button type="button" class="button" data-example>Ver detalle</button><button type="button" class="button" disabled>Deshabilitado</button></div><p class="card__feedback" role="status"></p></section>
+<section class="card" aria-labelledby="dark-fields"><h3 id="dark-fields">Campos</h3><div class="field-example"><label class="form-field">Concepto<input type="text" value="Verdulería"></label><label class="form-field">Importe (ARS)<input aria-invalid="true" aria-describedby="dark-error" type="text" inputmode="decimal" value="0"></label><p class="form-field__error" id="dark-error">Ingresá un importe mayor a cero.</p></div></section>
+<section class="card" aria-labelledby="dark-movements"><h3 id="dark-movements">Movimientos</h3><table class="movement-table"><caption>Importes en ARS</caption><thead><tr><th scope="col">Concepto</th><th scope="col">Importe</th></tr></thead><tbody><tr><td>Ingreso · sueldo</td><td class="amount status status--income">+$185.000</td></tr><tr><td>Gasto · almuerzo</td><td class="amount status status--expense">−$12.900</td></tr></tbody></table></section>
+<section class="card" aria-labelledby="dark-recurring"><h3 id="dark-recurring">Recurrentes</h3><p class="muted">Pendiente en junio · Ejemplo</p><ul class="recurring"><li class="recurring__row"><span>Suscripciones · Netflix</span><strong class="amount">$12.900</strong></li><li class="recurring__row"><span>Servicios · Internet</span><strong class="amount">$25.000</strong></li></ul></section>
+<section class="card theme-preview__wide" aria-labelledby="dark-colors"><h3 id="dark-colors">Paleta y gráficos</h3><ul class="swatches"><li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-canvas)"></span><span class="swatch__name">Fondo</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-navigation)"></span><span class="swatch__name">Menú</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-panel)"></span><span class="swatch__name">Tarjeta</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-surface)"></span><span class="swatch__name">Superficie</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-accent)"></span><span class="swatch__name">Acento</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-text)"></span><span class="swatch__name">Texto</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-text-muted)"></span><span class="swatch__name">Texto secundario</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-on-accent)"></span><span class="swatch__name">Sobre acento</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-border)"></span><span class="swatch__name">Borde</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-selected)"></span><span class="swatch__name">Seleccionado</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-income)"></span><span class="swatch__name">Ingreso / éxito</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-expense)"></span><span class="swatch__name">Gasto / error</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-focus)"></span><span class="swatch__name">Foco</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-control-border)"></span><span class="swatch__name">Borde de control</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-chart-lavender)"></span><span class="swatch__name">Lavanda</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-chart-violet)"></span><span class="swatch__name">Violeta</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-chart-blue)"></span><span class="swatch__name">Azul mineral</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-chart-pink)"></span><span class="swatch__name">Rosa</span></li>
+<li class="swatch"><span class="swatch__color" aria-hidden="true" style="--swatch:var(--lunar-chart-gray)"></span><span class="swatch__name">Gris violeta</span></li></ul></section>
+</div></section></div><p class="board__footer">Componentes de muestra. No se guardan datos.</p></main><script>
+const mode = document.querySelector('#board-mode');
+const views = document.querySelector('#theme-views');
+const light = views.querySelector('[data-preview="light"]');
+const dark = views.querySelector('[data-preview="dark"]');
+mode.addEventListener('change', () => {
+  const value = mode.value;
+  const compare = value === 'compare';
+  light.hidden = value === 'dark';
+  dark.hidden = value !== 'dark' && !compare;
+  light.dataset.theme = value === 'system' ? 'system' : 'light';
+  light.querySelector('h2').textContent = value === 'system' ? 'Según el sistema' : 'Modo claro';
+  views.classList.toggle('board__views--single', !compare);
+});
+for (const card of document.querySelectorAll('[data-example]')) card.addEventListener('click', () => {
+  card.closest('.card').querySelector('[role="status"]').textContent = card.textContent.trim() + ': acción de muestra, sin cambios.';
+});
+for (const nav of document.querySelectorAll('.nav-example')) nav.addEventListener('click', event => {
+  const chosen = event.target.closest('.nav-link');
+  if (!chosen) return;
+  for (const link of nav.querySelectorAll('.nav-link')) {
+    if (link === chosen) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+});
+</script></body></html>

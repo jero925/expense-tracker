@@ -1,0 +1,34 @@
+{
+  "title": "Entre Casa · Primeras propuestas",
+  "brief": "Propuestas para el inicio de un gestor de gastos familiar, con prioridad móvil y espacios personal y compartido.",
+  "artboards": [
+    {
+      "file": "01-month-at-a-glance.html",
+      "title": "El mes de un vistazo",
+      "tradeoff": "Prioriza saldos y totales por moneda; el historial queda en segundo plano.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-daily-ledger.html",
+      "title": "Cuaderno diario",
+      "tradeoff": "Pone los movimientos primero; los saldos funcionan como referencia al costado.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-our-home.html",
+      "title": "La casa",
+      "tradeoff": "Arranca en el espacio compartido y explica la deuda; los saldos privados quedan en la vista personal.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-reference-dashboard.html",
+      "title": "Dashboard con accesos rápidos",
+      "tradeoff": "Da el mismo peso a Personal y Casa, con accesos rápidos y gráficos arriba; hay que bajar para ver el historial completo.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

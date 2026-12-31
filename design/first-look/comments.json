@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "jc32kzyb",
+      "file": "04-reference-dashboard.html",
+      "selector": "body > div > div > header",
+      "excerpt": "Inicio Personal Personal Casa",
+      "comment": "Tiene que tener modo para cambiar modo oscuro. Que venga esa opcion por defecto",
+      "createdAt": "2026-12-26T05:19:15.085Z",
+      "status": "resolved",
+      "sentAt": "2026-12-26T05:19:15.121Z",
+      "resolvedAt": "2026-12-26T05:21:50.852Z",
+      "resolution": "Agregué el selector Tema en el encabezado, con Sistema por defecto y opciones Claro y Oscuro para Personal y Casa."
+    }
+  ]
+}

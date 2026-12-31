@@ -1,0 +1,13 @@
+{
+  "title": "Saldo · Lunar – Lavanda",
+  "brief": "Resumen financiero personal y adaptable, con paleta Lunar – Lavanda y datos de ejemplo en pesos argentinos.",
+  "artboards": [
+    {
+      "file": "01-lunar-lavender.html",
+      "title": "Resumen financiero · Lunar – Lavanda",
+      "tradeoff": "El tablero Bento reúne saldos, gráficos y actividad en escritorio. En el teléfono, prioriza la carga rápida y deja las vistas de planificación más abajo.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

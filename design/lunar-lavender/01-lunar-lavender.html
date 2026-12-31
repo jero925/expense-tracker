@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saldo · Resumen financiero</title>
+<style>
+:root {
+  color-scheme: dark;
+  --base: #12111A; --sidebar: #171620; --card: #1D1B28; --surface: #2E2B3B;
+  --accent: #C8B5FF; --text: #F4F1FC; --muted: #A5A0B8; --ink: #201935;
+  --line: #343143; --selected: #302944; --income: #97DEB1; --expense: #EF9DB9;
+  --violet: #967BDE; --blue: #5C73B5; --pink: #DE98BE; --gray: #655F83;
+  --gap: 16px; --radius: 18px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--base); color: var(--text); font-size: .875rem; }
+::selection { color: var(--ink); background: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+h1, h2, p, figure, dl, dd { margin: 0; }
+ul { list-style: none; padding: 0; margin: 0; }
+svg { display: block; }
+.icon { inline-size: 20px; block-size: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: fixed; inset: 12px auto auto 12px; z-index: 5; padding: 10px; color: var(--ink); background: var(--accent); }
+.skip-link:not(:focus) { clip-path: inset(50%); }
+.shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { position: sticky; top: 0; height: 100dvh; overflow: auto; align-self: start; display: flex; flex-direction: column; padding: 27px 16px 19px; background: var(--sidebar); border-right: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-size: 1.8rem; line-height: 1; letter-spacing: -.04em; font-weight: 770; width: fit-content; }
+.sidebar .brand { margin: 4px 8px 36px; }
+.brand__mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--ink); }
+.brand__dot { color: var(--accent); }
+.nav { display: grid; gap: 4px; }
+.nav__link { min-height: 44px; display: flex; align-items: center; gap: 11px; padding: 7px 11px; border: 1px solid transparent; border-radius: 10px; color: var(--muted); font-weight: 550; }
+.nav__link:hover { color: var(--text); background: var(--surface); }
+.nav__link[aria-current] { color: var(--accent); background: var(--selected); border-color: var(--line); }
+.sidebar__foot { margin-top: auto; padding: 25px 5px 0; }
+.sidebar__profile { display: flex; align-items: center; gap: 10px; padding-top: 15px; border-top: 1px solid var(--line); }
+.dashboard { width: 100%; max-width: 1580px; margin: 0 auto; padding: 25px 28px 16px; }
+.dashboard__header { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 19px; }
+.dashboard__brand { display: none; }
+h1 { font-size: 2rem; line-height: 1.12; font-weight: 730; letter-spacing: -.035em; }
+.dashboard__subtitle { color: var(--muted); margin-top: 6px; }
+.dashboard__actions { display: flex; gap: 10px; align-items: center; }
+.period, .button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; border: 1px solid var(--line); padding: 8px 12px; font-weight: 650; }
+.period { background: var(--card); color: var(--text); white-space: nowrap; }
+.period .icon { color: var(--muted); }
+.button { background: var(--surface); color: var(--text); }
+.button:hover { border-color: var(--accent); }
+.button--primary { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.button--primary:hover { background: color-mix(in srgb, var(--accent) 85%, var(--text)); }
+.button--dark { background: var(--ink); color: var(--text); border-color: var(--ink); }
+.button--dark:hover { background: var(--selected); border-color: var(--selected); }
+.button--dark:focus-visible { outline-color: var(--ink); }
+.button .icon, .period .icon { width: 17px; height: 17px; }
+.bento { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: var(--gap) 0; }
+.bento > * { min-width: 0; }
+.card { border: 1px solid var(--line); background: var(--card); border-radius: var(--radius); padding: 15px 17px; }
+.card__header { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 11px; }
+.card__title { font-size: 1rem; line-height: 1.3; letter-spacing: -.014em; font-weight: 690; }
+.card__note, .muted { color: var(--muted); font-size: .75rem; }
+.card__note { white-space: nowrap; }
+.balance { grid-column: 1 / 10; margin-right: var(--gap); padding: 16px 19px; border-color: var(--accent); background: var(--accent); color: var(--ink); display: grid; align-content: center; min-height: 125px; }
+.balance__header { display: flex; align-items: center; gap: 8px; }
+.balance__header .icon { width: 17px; height: 17px; }
+.balance__body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 8px; row-gap: 5px; margin-top: 4px; }
+.balance__amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 2.2rem; line-height: 1.15; letter-spacing: -.04em; font-weight: 760; font-variant-numeric: tabular-nums; }
+.balance__currency { font-size: .8rem; letter-spacing: .025em; font-weight: 740; }
+.balance__note { margin-top: 5px; font-size: .78rem; color: color-mix(in srgb, var(--ink) 84%, var(--accent)); font-weight: 570; }
+.balance__action { display: none; }
+.metrics { grid-column: 10 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 14px 4px; align-items: center; }
+.metrics__item { padding: 0 14px; min-width: 0; }
+.metrics__item + .metrics__item { border-left: 1px solid var(--line); }
+.metrics__label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .81rem; font-weight: 650; }
+.metrics__value { margin-top: 5px; font-size: 1.13rem; letter-spacing: -.027em; font-weight: 720; font-variant-numeric: tabular-nums; }
+.metrics__note { margin-top: 1px; }
+.icon-tile { display: grid; place-items: center; flex: none; width: 31px; height: 31px; border-radius: 8px; background: var(--surface); color: var(--accent); }
+.icon-tile .icon { width: 17px; height: 17px; }
+.icon-tile--income, .amount--income { color: var(--income); }
+.icon-tile--expense, .amount--expense { color: var(--expense); }
+.amount { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 4px; font-variant-numeric: tabular-nums; }
+.metrics .amount { justify-content: flex-start; }
+.amount__currency { font-size: .69rem; letter-spacing: .015em; align-self: baseline; }
+.categories { grid-column: 1 / 11; margin-right: var(--gap); }
+.categories__body { display: grid; grid-template-columns: minmax(112px, .85fr) minmax(0, 1.15fr); gap: 14px; align-items: center; }
+.donut { display: grid; grid-template-areas: "center"; place-items: center; width: 100%; max-width: 162px; margin-inline: auto; }
+.donut > * { grid-area: center; }
+.donut__art { width: 100%; height: auto; fill: none; stroke-width: 13px; overflow: visible; }
+.donut__track { stroke: var(--line); }
+.donut__copy { display: grid; justify-items: center; text-align: center; }
+.donut__copy strong { letter-spacing: -.03em; font-size: .91rem; font-variant-numeric: tabular-nums; }
+.donut__copy .muted { font-size: .69rem; }
+.legend { display: grid; gap: 7px; }
+.legend__item { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: baseline; gap: 6px; font-size: .76rem; }
+.legend__item .amount { font-size: .75rem; font-weight: 640; }
+.legend__dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--series, var(--accent)); }
+.legend__item:nth-child(2) { --series: var(--violet); }
+.legend__item:nth-child(3) { --series: var(--blue); }
+.legend__item:nth-child(4) { --series: var(--pink); }
+.legend__item:nth-child(5) { --series: var(--gray); }
+.flow { grid-column: 11 / -1; }
+.flow__key { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: .75rem; }
+.flow__key span { display: inline-flex; align-items: center; gap: 5px; }
+.flow__key i { width: 14px; height: 0; border-top: 2px solid var(--accent); }
+.flow__key span + span i { border-top: 2px dashed var(--violet); }
+.flow__plot { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; }
+.flow__ticks { display: flex; flex-direction: column; justify-content: space-between; text-align: right; padding-block: 0; font-size: .69rem; color: var(--muted); }
+.flow__drawing { height: 112px; width: 100%; overflow: visible; }
+.flow__grid { stroke: var(--line); stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.flow__area { fill: var(--ink-series); fill-opacity: .09; }
+.flow__trace { stroke: var(--ink-series); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.flow__trace--spending { stroke-dasharray: 4 3; }
+.flow__months { grid-column: 2; display: flex; justify-content: space-between; color: var(--muted); font-size: .7rem; margin-top: 4px; }
+.flow__months strong { color: var(--text); }
+.flow__details { margin-top: 2px; }
+.flow__details summary { cursor: pointer; display: list-item; width: fit-content; min-height: 44px; padding: 11px 2px 9px; color: var(--accent); font-size: .77rem; font-weight: 650; }
+.flow__details summary:hover { text-decoration: underline; }
+.flow__table { border-collapse: collapse; width: 100%; font-size: .76rem; font-variant-numeric: tabular-nums; }
+.flow__table th, .flow__table td { padding: 5px 3px; border-top: 1px solid var(--line); text-align: right; }
+.flow__table th:first-child { text-align: left; }
+.flow__table thead, .flow__table tbody th { color: var(--muted); }
+.accounts-group { grid-column: 1 / 9; grid-row: 3; margin-right: var(--gap); }
+.activity { grid-column: 9 / 18; grid-row: 3; margin-right: var(--gap); }
+.planning-group { grid-column: 18 / -1; grid-row: 3; }
+.card-stack { display: grid; align-content: start; gap: var(--gap); }
+.rows__item { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 0; }
+.rows__item + .rows__item { border-top: 1px solid var(--line); }
+.rows__label { display: grid; gap: 2px; flex: 1; min-width: 0; line-height: 1.24; overflow-wrap: anywhere; }
+.rows__label strong { display: block; font-size: .8rem; font-weight: 630; }
+.rows__item .amount { font-size: .78rem; font-weight: 660; text-align: right; }
+.activity__date { display: block; margin: 7px 0 1px; color: var(--muted); font-size: .72rem; font-weight: 650; }
+.activity .rows__item { padding: 5px 0; }
+.progress-list { display: grid; gap: 9px; }
+.progress-list__line { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin-bottom: 4px; }
+.progress-list__line strong { font-weight: 650; font-size: .78rem; }
+.progress-list__track { width: 100%; height: 6px; border-radius: 10px; background: var(--surface); overflow: hidden; }
+.progress-list__fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.recurring__total { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; margin-bottom: 11px; padding: 7px 9px; border-radius: 8px; background: var(--surface); }
+.recurring__total .amount { font-size: .85rem; font-weight: 700; }
+.recurring__group + .recurring__group { border-top: 1px solid var(--line); margin-top: 3px; padding-top: 6px; }
+.recurring__group h3 { margin: 0 0 1px; color: var(--muted); font-size: .73rem; font-weight: 720; }
+.recurring .rows__item { padding-block: 4px; }
+.recurring .rows__item + .rows__item { border-top: 0; }
+.mobile-nav { display: none; }
+[id][tabindex] { scroll-margin-block: 14px 80px; }
+.dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 19px; }
+.dialog::backdrop { background: color-mix(in srgb, var(--base) 85%, transparent); }
+.dialog__header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dialog__header .button { min-width: 44px; padding: 7px; }
+.dialog__intro { color: var(--muted); margin: 7px 0 15px; }
+.expense-form { display: grid; gap: 12px; }
+.field { display: grid; gap: 4px; }
+.field label { font-weight: 650; }
+.field input, .field select { width: 100%; min-height: 44px; background: var(--base); color: var(--text); border: 1px solid var(--gray); border-radius: 9px; padding: 8px 10px; font-size: 1rem; caret-color: var(--accent); }
+.field input::placeholder { color: var(--muted); }
+.field [aria-invalid="true"] { border-color: var(--expense); }
+.field__error { color: var(--expense); font-size: .82rem; }
+.dialog__result { background: var(--selected); padding: 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.dialog__result strong { display: block; color: var(--income); }
+@media (max-width: 1210px) {
+  .shell { grid-template-columns: 190px minmax(0, 1fr); }
+  .dashboard { padding-inline: 20px; }
+  .sidebar { padding-inline: 11px; }
+  .legend__item .amount__currency { display: none; }
+}
+@media (max-width: 1060px) {
+  .categories { grid-column: 1 / 12; }
+  .flow { grid-column: 12 / -1; }
+  .dashboard { --gap: 12px; padding-inline: 16px; }
+  .card { padding-inline: 12px; }
+  .metrics__item { padding-inline: 7px; }
+  .accounts-group { grid-column: 1 / 11; grid-row: 3; }
+  .activity { grid-column: 11 / -1; grid-row: 3; margin-right: 0; }
+  .planning-group { grid-column: 1 / -1; grid-row: 4; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 875px) {
+  .shell { display: block; }
+  .sidebar { display: none; }
+  .dashboard { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .dashboard__brand { display: inline-flex; grid-area: brand; align-self: center; }
+  .dashboard__header { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand actions" "heading heading"; gap: 11px; }
+  .dashboard__heading { grid-area: heading; }
+  .dashboard__actions { grid-area: actions; }
+  .dashboard__header .button { display: none; }
+  .balance__action { display: inline-flex; }
+  .mobile-nav { position: fixed; z-index: 2; inset: auto 0 0; display: flex; justify-content: center; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); background: var(--sidebar); border-top: 1px solid var(--line); }
+  .mobile-nav .nav { width: min(100%, 480px); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mobile-nav .nav__link { flex-direction: column; justify-content: center; gap: 2px; padding: 4px 2px; font-size: .69rem; text-align: center; }
+  .mobile-nav .icon { width: 16px; height: 16px; }
+}
+@media (max-width: 650px) {
+  .dashboard { padding-top: 13px; padding-inline: 14px; }
+  .dashboard__header { gap: 7px; margin-bottom: 10px; }
+  .dashboard__subtitle { margin-top: 2px; font-size: .77rem; }
+  h1 { font-size: 1.47rem; }
+  .brand { font-size: 1.53rem; }
+  .brand__mark { width: 29px; height: 29px; }
+  .period { padding-inline: 9px; min-height: 38px; font-size: .76rem; }
+  .bento { display: flex; flex-direction: column; }
+  .bento > * { margin: 0; }
+  .balance { padding: 11px 12px; min-height: 0; }
+  .balance__header .card__title { font-size: .89rem; }
+  .balance__body { margin-top: 0; }
+  .balance__amount { font-size: 1.66rem; gap: 0 5px; }
+  .balance__currency { font-size: .69rem; }
+  .balance__action { margin-top: 9px; padding-inline: 8px; gap: 6px; font-size: .8rem; }
+  .balance__action .icon { width: 14px; }
+  .balance__note { margin-top: 0; }
+  .metrics { padding: 8px 2px; }
+  .metrics__label { font-size: .74rem; gap: 4px; }
+  .metrics__value { font-size: .88rem; margin-top: 3px; }
+  .metrics__note { display: none; }
+  .metrics .icon-tile { width: 22px; height: 22px; border-radius: 6px; }
+  .metrics .icon-tile .icon { width: 13px; height: 13px; }
+  .metrics .amount { column-gap: 3px; }
+  .metrics .amount__currency { font-size: .62rem; }
+  .categories__body { grid-template-columns: minmax(105px, .8fr) minmax(0, 1.2fr); gap: 11px; }
+  .donut { max-width: 130px; }
+  .legend { gap: 5px; }
+  .legend__item { gap: 5px; }
+  .card__header { margin-bottom: 8px; }
+  .flow .card__header { flex-wrap: wrap; gap: 3px 8px; }
+  .flow__drawing { height: 94px; }
+  .planning-group { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 350px) {
+  .dashboard { padding-inline: 10px; }
+  .balance__amount { font-size: 1.45rem; }
+  .metrics .amount { display: grid; row-gap: 0; }
+  .legend__item, .legend__item .amount { font-size: .69rem; }
+  .categories__body { gap: 8px; }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 7-8m-5 0h5v5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 7h15m-4-4 4 4-4 4m5 6H5m4-4-4 4 4 4"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 12V9a3 3 0 0 1 3-3h11m-3-3 3 3-3 3m3 3v3a3 3 0 0 1-3 3H5m3-3-3 3 3 3"/></symbol>
+  <symbol id="i-goal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".7"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 7l10 10M7 17h10V7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 9V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7m18 7h-5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l3 11h10l3-8H6"/><circle cx="9" cy="19" r="1"/><circle cx="17" cy="19" r="1"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8m-2-2v11H5V9m5 11v-6h4v6"/></symbol>
+  <symbol id="i-transit" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="14" rx="3"/><path d="M5 11h14m-12 7v2m10-2v2m-8-5h.01m6 0h.01"/></symbol>
+  <symbol id="i-media" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="m3 9 9-5 9 5zm0 11h18M6 9v8m6-8v8m6-8v8"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 3-8 11h6l-1 7 9-11h-6z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+<a class="skip-link" href="#resumen">Saltar al resumen</a>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand" aria-label="Saldo"><span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg></span><span aria-hidden="true">saldo<span class="brand__dot">.</span></span></div>
+    <nav aria-label="Navegación lateral" class="nav">
+      <a class="nav__link" href="#resumen" aria-current="location"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Resumen</a>
+      <a class="nav__link" href="#movimientos"><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg>Movimientos</a>
+      <a class="nav__link" href="#cuentas"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>Cuentas y tarjetas</a>
+      <a class="nav__link" href="#recurrentes"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>Recurrentes</a>
+      <a class="nav__link" href="#metas"><svg class="icon" aria-hidden="true"><use href="#i-goal"/></svg>Metas de ahorro</a>
+    </nav>
+    <div class="sidebar__foot"><div class="sidebar__profile"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span><div><strong>Panel personal</strong><p class="muted">Datos de ejemplo</p></div></div></div>
+  </aside>
+  <main class="dashboard" id="resumen" tabindex="-1">
+    <header class="dashboard__header">
+      <div class="brand dashboard__brand" aria-label="Saldo"><span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg></span><span aria-hidden="true">saldo<span class="brand__dot">.</span></span></div>
+      <div class="dashboard__heading"><h1>Resumen financiero</h1><p class="dashboard__subtitle">Tu mes de un vistazo · Datos de ejemplo</p></div>
+      <div class="dashboard__actions"><time class="period" datetime="2026-05"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Mayo 2026</time><button class="button button--primary" type="button" data-open-expense aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Cargar gasto</button></div>
+    </header>
+    <div class="bento">
+      <section class="card balance" aria-labelledby="balance-title">
+        <div class="balance__header"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><h2 class="card__title" id="balance-title">Saldo total</h2></div>
+        <div class="balance__body"><p class="balance__amount"><span class="balance__currency">ARS</span><span>$1.285.100</span></p></div>
+        <p class="balance__note">Gastaste $1.044.900 en mayo</p>
+        <button class="button button--dark balance__action" type="button" data-open-expense aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Cargar gasto</button>
+      </section>
+      <dl class="card metrics" aria-label="Totales de mayo en pesos argentinos">
+        <div class="metrics__item"><dt class="metrics__label"><span class="icon-tile icon-tile--income"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></span>Ingresos</dt><dd class="metrics__value amount amount--income"><small class="amount__currency">ARS</small><span>$1.540.000</span></dd><dd class="metrics__note muted">Recibidos en mayo</dd></div>
+        <div class="metrics__item"><dt class="metrics__label"><span class="icon-tile icon-tile--expense"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></span>Gastos</dt><dd class="metrics__value amount amount--expense"><small class="amount__currency">ARS</small><span>$1.044.900</span></dd><dd class="metrics__note muted">Registrados en mayo</dd></div>
+        <div class="metrics__item"><dt class="metrics__label"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-goal"/></svg></span>Ahorros</dt><dd class="metrics__value amount"><small class="amount__currency">ARS</small><span>$495.100</span></dd><dd class="metrics__note muted">Ingresos menos gastos</dd></div>
+      </dl>
+      <section class="card categories" aria-labelledby="categories-title">
+        <header class="card__header"><h2 class="card__title" id="categories-title">Gastos por categoría</h2><span class="card__note">Mayo · ARS</span></header>
+        <div class="categories__body">
+          <div class="donut">
+            <svg class="donut__art" viewBox="0 0 144 144" aria-hidden="true"><circle class="donut__track" cx="72" cy="72" r="60"/><g id="category-arcs" transform="rotate(-90 72 72)"></g></svg>
+            <p class="donut__copy"><span class="muted">Total en ARS</span><strong>$1.044.900</strong></p>
+          </div>
+          <ul class="legend" aria-label="Importes por categoría en pesos argentinos">
+            <li class="legend__item" data-amount="390000"><i class="legend__dot" aria-hidden="true"></i><span>Hogar</span><span class="amount"><span class="amount__currency" aria-hidden="true">ARS</span><span>$390.000</span></span></li>
+            <li class="legend__item" data-amount="265000"><i class="legend__dot" aria-hidden="true"></i><span>Supermercado</span><span class="amount"><span class="amount__currency" aria-hidden="true">ARS</span><span>$265.000</span></span></li>
+            <li class="legend__item" data-amount="128000"><i class="legend__dot" aria-hidden="true"></i><span>Transporte</span><span class="amount"><span class="amount__currency" aria-hidden="true">ARS</span><span>$128.000</span></span></li>
+            <li class="legend__item" data-amount="112000"><i class="legend__dot" aria-hidden="true"></i><span>Ocio</span><span class="amount"><span class="amount__currency" aria-hidden="true">ARS</span><span>$112.000</span></span></li>
+            <li class="legend__item" data-amount="149900"><i class="legend__dot" aria-hidden="true"></i><span>Otros</span><span class="amount"><span class="amount__currency" aria-hidden="true">ARS</span><span>$149.900</span></span></li>
+          </ul>
+        </div>
+      </section>
+      <section class="card flow" aria-labelledby="flow-title">
+        <header class="card__header"><h2 class="card__title" id="flow-title">Flujo de dinero</h2><p class="flow__key"><span><i aria-hidden="true"></i>Ingresos</span><span><i aria-hidden="true"></i>Gastos</span></p></header>
+        <figure>
+          <figcaption class="sr-only">Ingresos y gastos mensuales en ARS, de diciembre de 2025 a mayo de 2026. Los valores exactos están en el detalle mensual.</figcaption>
+          <div class="flow__plot" aria-hidden="true">
+            <div class="flow__ticks"><span>ARS $2 M</span><span>$1,5 M</span><span>$1 M</span><span>$500 mil</span><span>$0</span></div>
+            <svg class="flow__drawing" viewBox="0 0 500 124" preserveAspectRatio="none"><path class="flow__grid" d="M0 7H500M0 34.5H500M0 62H500M0 89.5H500M0 117H500"/><g id="flow-series"></g></svg>
+            <div class="flow__months"><span>Dic</span><span>Ene</span><span>Feb</span><span>Mar</span><span>Abr</span><strong>May</strong></div>
+          </div>
+        </figure>
+        <details class="flow__details">
+          <summary>Ver valores por mes</summary>
+          <table class="flow__table"><caption class="sr-only">Ingresos y gastos en pesos argentinos</caption><thead><tr><th scope="col">Mes</th><th scope="col">Ingresos (ARS)</th><th scope="col">Gastos (ARS)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Diciembre 2025</th><td data-value="1160000">$1.160.000</td><td data-value="822000">$822.000</td></tr>
+              <tr><th scope="row">Enero 2026</th><td data-value="1320000">$1.320.000</td><td data-value="955000">$955.000</td></tr>
+              <tr><th scope="row">Febrero 2026</th><td data-value="1240000">$1.240.000</td><td data-value="805000">$805.000</td></tr>
+              <tr><th scope="row">Marzo 2026</th><td data-value="1480000">$1.480.000</td><td data-value="1065000">$1.065.000</td></tr>
+              <tr><th scope="row">Abril 2026</th><td data-value="1410000">$1.410.000</td><td data-value="979000">$979.000</td></tr>
+              <tr><th scope="row">Mayo 2026</th><td data-value="1540000">$1.540.000</td><td data-value="1044900">$1.044.900</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+      <section class="card activity" aria-labelledby="movimientos">
+        <header class="card__header"><h2 class="card__title" id="movimientos" tabindex="-1">Últimos movimientos</h2><span class="card__note">Mayo</span></header>
+        <time class="activity__date" datetime="2026-05-28">Jueves 28</time>
+        <ul class="rows">
+          <li class="rows__item"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg></span><span class="rows__label"><strong>Compra en Coto</strong><span class="muted">Supermercado</span></span><strong class="amount amount--expense"><small class="amount__currency">ARS</small><span>−$47.850</span></strong></li>
+          <li class="rows__item"><span class="icon-tile icon-tile--income"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></span><span class="rows__label"><strong>Sueldo</strong><span class="muted">Ingreso</span></span><strong class="amount amount--income"><small class="amount__currency">ARS</small><span>+$1.450.000</span></strong></li>
+        </ul>
+        <time class="activity__date" datetime="2026-05-27">Miércoles 27</time>
+        <ul class="rows">
+          <li class="rows__item"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-transit"/></svg></span><span class="rows__label"><strong>Recarga SUBE</strong><span class="muted">Transporte</span></span><strong class="amount amount--expense"><small class="amount__currency">ARS</small><span>−$12.000</span></strong></li>
+          <li class="rows__item"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-media"/></svg></span><span class="rows__label"><strong>Cine</strong><span class="muted">Ocio</span></span><strong class="amount amount--expense"><small class="amount__currency">ARS</small><span>−$19.500</span></strong></li>
+        </ul>
+        <time class="activity__date" datetime="2026-05-25">Lunes 25</time>
+        <ul class="rows"><li class="rows__item"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg></span><span class="rows__label"><strong>Expensas</strong><span class="muted">Hogar</span></span><strong class="amount amount--expense"><small class="amount__currency">ARS</small><span>−$86.000</span></strong></li></ul>
+      </section>
+      <div class="card-stack accounts-group">
+        <section class="card" aria-labelledby="cuentas"><header class="card__header"><h2 class="card__title" id="cuentas" tabindex="-1">Cuentas y tarjetas</h2></header>
+          <ul class="rows">
+            <li class="rows__item"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-bank"/></svg></span><span class="rows__label"><strong>Banco Galicia</strong><span class="muted">Caja de ahorro</span></span><strong class="amount"><small class="amount__currency">ARS</small><span>$640.000</span></strong></li>
+            <li class="rows__item"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg></span><span class="rows__label"><strong>Mercado Pago</strong><span class="muted">Billetera virtual</span></span><strong class="amount"><small class="amount__currency">ARS</small><span>$325.100</span></strong></li>
+            <li class="rows__item"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg></span><span class="rows__label"><strong>Efectivo</strong><span class="muted">Pesos argentinos</span></span><strong class="amount"><small class="amount__currency">ARS</small><span>$320.000</span></strong></li>
+          </ul>
+        </section>
+        <section class="card" aria-labelledby="metas"><header class="card__header"><h2 class="card__title" id="metas" tabindex="-1">Metas de ahorro</h2><span class="card__note">Ejemplo</span></header>
+          <ul class="progress-list">
+            <li><div class="progress-list__line"><strong>Fondo de emergencia</strong><span class="muted" aria-label="65 por ciento alcanzado">65%</span></div><div class="progress-list__track" aria-hidden="true"><span class="progress-list__fill" style="width:65%"></span></div></li>
+            <li><div class="progress-list__line"><strong>Vacaciones</strong><span class="muted" aria-label="38 por ciento alcanzado">38%</span></div><div class="progress-list__track" aria-hidden="true"><span class="progress-list__fill" style="width:38%"></span></div></li>
+          </ul>
+        </section>
+      </div>
+      <div class="card-stack planning-group">
+        <section class="card recurring" aria-labelledby="recurrentes">
+          <header class="card__header"><h2 class="card__title" id="recurrentes" tabindex="-1">Pagos recurrentes</h2><span class="card__note">Ejemplo</span></header>
+          <p class="recurring__total"><span class="card__note">Pendiente en junio</span><strong class="amount"><small class="amount__currency">ARS</small><span>$128.800</span></strong></p>
+          <div class="recurring__group">
+            <h3>Suscripciones</h3>
+            <ul class="rows">
+              <li class="rows__item"><span class="rows__label"><strong>Netflix</strong><time class="muted" datetime="2026-06-01">Vence el 1 jun.</time></span><strong class="amount">$12.900</strong></li>
+              <li class="rows__item"><span class="rows__label"><strong>Spotify</strong><time class="muted" datetime="2026-06-05">Vence el 5 jun.</time></span><strong class="amount">$5.500</strong></li>
+            </ul>
+          </div>
+          <div class="recurring__group">
+            <h3>Impuestos</h3>
+            <ul class="rows"><li class="rows__item"><span class="rows__label"><strong>Patente automotor</strong><time class="muted" datetime="2026-06-12">Vence el 12 jun.</time></span><strong class="amount">$24.800</strong></li></ul>
+          </div>
+          <div class="recurring__group">
+            <h3>Servicios</h3>
+            <ul class="rows">
+              <li class="rows__item"><span class="rows__label"><strong>Internet</strong><time class="muted" datetime="2026-06-03">Vence el 3 jun.</time></span><strong class="amount">$25.000</strong></li>
+              <li class="rows__item"><span class="rows__label"><strong>Luz</strong><time class="muted" datetime="2026-06-09">Vence el 9 jun.</time></span><strong class="amount">$28.500</strong></li>
+            </ul>
+          </div>
+          <div class="recurring__group">
+            <h3>Seguros</h3>
+            <ul class="rows"><li class="rows__item"><span class="rows__label"><strong>Seguro del auto</strong><time class="muted" datetime="2026-06-15">Vence el 15 jun.</time></span><strong class="amount">$32.100</strong></li></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<nav class="mobile-nav" aria-label="Navegación móvil"><div class="nav">
+  <a class="nav__link" href="#resumen" aria-current="location"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Resumen</a>
+  <a class="nav__link" href="#movimientos"><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg>Movimientos</a>
+  <a class="nav__link" href="#cuentas"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>Cuentas</a>
+  <a class="nav__link" href="#recurrentes"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>Recurrentes</a>
+</div></nav>
+<dialog class="dialog" id="expense-dialog" aria-labelledby="expense-title" aria-describedby="expense-intro">
+  <header class="dialog__header"><h2 id="expense-title">Cargar gasto</h2><button class="button" type="button" data-close-expense aria-label="Cerrar muestra"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+  <p class="dialog__intro" id="expense-intro">Esto es una muestra. No se guardan datos ni cambian tus totales.</p>
+  <form class="expense-form" novalidate>
+    <div class="field"><label for="expense-note">Descripción</label><input id="expense-note" required autofocus maxlength="60" placeholder="Por ejemplo, café" aria-describedby="note-error"><p id="note-error" class="field__error" hidden>Ingresá una descripción.</p></div>
+    <div class="field"><label for="expense-amount">Importe en ARS</label><input id="expense-amount" required inputmode="decimal" maxlength="14" placeholder="Ej.: 2500,50" aria-describedby="amount-error"><p id="amount-error" class="field__error" hidden>Ingresá un importe mayor que cero, sin separador de miles y con hasta dos decimales.</p></div>
+    <div class="field"><label for="expense-category">Categoría</label><select id="expense-category"><option>Hogar</option><option>Supermercado</option><option>Transporte</option><option>Ocio</option><option selected>Otros</option></select></div>
+    <button class="button button--primary" type="submit">Probar carga</button>
+  </form>
+  <div id="expense-confirmation" hidden><p class="dialog__result" tabindex="-1"><strong>Vista previa del gasto</strong><span></span></p><button class="button" type="button" data-close-expense>Cerrar muestra</button></div>
+</dialog>
+<script>
+'use strict';
+const svgNamespace = document.querySelector('.donut__art').namespaceURI;
+function appendSvg(parent, tag, attributes) {
+  const node = document.createElementNS(svgNamespace, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  parent.append(node);
+  return node;
+}
+const categories = [...document.querySelectorAll('.legend__item')];
+const categoryTotal = categories.reduce((total, item) => total + Number(item.dataset.amount), 0);
+let arcOffset = 0;
+for (const item of categories) {
+  const share = Number(item.dataset.amount) / categoryTotal * 100;
+  const stroke = getComputedStyle(item.querySelector('.legend__dot')).backgroundColor;
+  appendSvg(document.getElementById('category-arcs'), 'circle', {
+    cx: 72, cy: 72, r: 60, pathLength: 100, stroke, 'stroke-dasharray': `${share - 1.3} ${101.3 - share}`, 'stroke-dashoffset': -arcOffset,
+  });
+  arcOffset += share;
+}
+const rows = [...document.querySelectorAll('.flow__table tbody tr')];
+const traces = [0, 1].map(series => rows.map((row, month) => {
+  const value = Number(row.querySelectorAll('td')[series].dataset.value);
+  return `${month * 100},${117 - 110 * value / 2000000}`;
+}).join(' '));
+const plot = document.getElementById('flow-series');
+for (const series of [0, 1]) {
+  const color = `--ink-series:var(--${series === 0 ? 'accent' : 'violet'})`;
+  appendSvg(plot, 'polygon', { class: 'flow__area', style: color, points: `0,117 ${traces[series]} 500,117` });
+  appendSvg(plot, 'polyline', { class: `flow__trace${series === 1 ? ' flow__trace--spending' : ''}`, style: color, points: traces[series] });
+}
+const navLinks = [...document.querySelectorAll('.nav__link')];
+function syncNavigation() {
+  const hash = location.hash || '#resumen';
+  for (const link of navLinks) {
+    if (link.hash === hash) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('hashchange', syncNavigation);
+for (const link of navLinks) {
+  link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const destination = document.getElementById(link.hash.slice(1));
+    requestAnimationFrame(() => destination.focus({ preventScroll: true }));
+  });
+}
+syncNavigation();
+
+const dialog = document.getElementById('expense-dialog');
+const form = dialog.querySelector('form');
+const note = document.getElementById('expense-note');
+const amount = document.getElementById('expense-amount');
+const category = document.getElementById('expense-category');
+const confirmation = document.getElementById('expense-confirmation');
+const result = confirmation.querySelector('.dialog__result');
+const money = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let trigger;
+function showError(field, invalid) {
+  field.setAttribute('aria-invalid', String(invalid));
+  document.getElementById(field.getAttribute('aria-describedby')).hidden = !invalid;
+}
+for (const button of document.querySelectorAll('[data-open-expense]')) {
+  button.addEventListener('click', () => {
+    trigger = button;
+    form.reset();
+    for (const field of [note, amount]) showError(field, false);
+    form.hidden = false;
+    confirmation.hidden = true;
+    dialog.showModal();
+    note.focus();
+  });
+}
+for (const button of dialog.querySelectorAll('[data-close-expense]')) button.addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', () => {
+  const visibleTrigger = [...document.querySelectorAll('[data-open-expense]')].find(button => button.getClientRects().length);
+  (trigger?.getClientRects().length ? trigger : visibleTrigger)?.focus();
+});
+for (const field of [note, amount]) field.addEventListener('input', () => showError(field, false));
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const rawAmount = amount.value.trim();
+  const value = /^\d{1,11}(?:[,.]\d{1,2})?$/.test(rawAmount) ? Number(rawAmount.replace(',', '.')) : 0;
+  const validNote = Boolean(note.value.trim());
+  showError(note, !validNote);
+  showError(amount, value <= 0);
+  if (!validNote || value <= 0) {
+    (validNote ? amount : note).focus();
+    return;
+  }
+  result.querySelector('span').textContent = `${note.value.trim()} · ${category.value} · ARS $${money.format(value)}. No se guardó ningún movimiento.`;
+  form.hidden = true;
+  confirmation.hidden = false;
+  result.focus();
+});
+</script>
+</body>
+</html>

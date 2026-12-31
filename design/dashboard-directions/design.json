@@ -1,0 +1,27 @@
+{
+  "title": "Entre Casa · Direcciones web y móvil",
+  "brief": "Tres formas de combinar resumen, accesos rápidos y vistas Personal / Casa en un dashboard adaptable.",
+  "artboards": [
+    {
+      "file": "01-pocket-notebook.html",
+      "title": "Cuaderno + Mesa compartida",
+      "tradeoff": "Acciones y actividad primero. Casa conserva el mismo estilo, pero da prioridad a quién debe y al reparto.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-graphite-and-lime.html",
+      "title": "Grafito y lima",
+      "tradeoff": "Más información de un vistazo y una lectura nocturna de alto contraste; el movimiento individual pasa a segundo plano.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-shared-table.html",
+      "title": "Mesa compartida",
+      "tradeoff": "Abre en Casa, con el saldo a liquidar y la comparación entre personas como centro del tablero.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
